@@ -1,8 +1,8 @@
 """경기도청 → UE5 내보내기(FBX). 질감 입힌 gyeonggi.blend(이미지 PBR 판)에서 실행하고, .blend 는 저장하지 않는다(메모리에서만 합침).
 
-"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --disable-autoexec out/keijo1938/gyeonggi/gyeonggi.blend -P scripts/keijo1938/export_ue_gyeonggi.py
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --disable-autoexec out/gyeonggi.blend -P scripts/export_ue_gyeonggi.py
 
-결과 out/keijo1938/gyeonggi/ue/
+결과 out/ue/
   gyeonggi_building.fbx    Exterior_Shell · Interior_Shell · Windows · Door_Frames
                            + UCX_Exterior_Shell_### · UCX_Interior_Shell_### (blend 의 충돌 조각 이름 그대로 → UE 가 같은 이름 메시의 단순 충돌로 붙임)
   gyeonggi_doorleaves.fbx  DoorLeaf_## (문짝 + 그 문짝 유리, 원점 = 경첩) — 문 상호작용용으로 따로 둔다
@@ -18,8 +18,9 @@ from mathutils import Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import essentials_gyeonggi as ESS                                    # 아치 벽돌 장 밝기 · 색조(렌더와 같은 값 → manifest)
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "out", "keijo1938", "gyeonggi", "ue")
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+OUT = os.path.join(BLD, "out", "ue")
 os.makedirs(OUT, exist_ok=True)
 LEAF = re.compile(r"DOOR_(\d+)_leaf_(\d+)$")
 LGLASS = re.compile(r"DOOR_(\d+)_glass_(\d+)$")
@@ -250,7 +251,7 @@ building = [shell_e, shell_i, wins, dframes]
 sz1 = export(building + ucx, "gyeonggi_building.fbx")
 sz2 = export(list(combos.values()), "gyeonggi_doorleaves.fbx")
 
-doors = json.load(open(os.path.join(ROOT, "out", "keijo1938", "gyeonggi", "gyeonggi_doors.json"), encoding="utf-8"))["doors"]
+doors = json.load(open(os.path.join(BLD, "out", "gyeonggi_doors.json"), encoding="utf-8"))["doors"]
 dmeta = {d["node"]: d for d in doors}
 for r in leaf_rows:
     d = dmeta.get(r["node"], {})

@@ -3,20 +3,21 @@
 근거(국가기록원 「내부청사신축공사설계도」 1909):
   평면 0000047421(1:100), 정면 47434, 배면·측면 47427, 지붕·바닥틀 47432,
   현관정면상세 47425(1:20), 각가상세 47431(1:20), 중앙상세 47438, 계단상세 47428, 구적·배면창 47430, 표입구 47426.
-치수 읽는 법·추정 목록은 data/keijo1938/buildings/30_경기도청/MODEL_NOTES.md.
+치수 읽는 법·추정 목록은 notes/MODEL_NOTES.md.
 
 좌표(건물 로컬, m): X = 정면에서 볼 때 오른쪽, Y = 뒤쪽(+), Z = 위. 원점 = 몸체 앞벽 중심선 가운데, 지면.
 평면 px → m(축마다 축척이 다름): X = (px - 747.5)/4.393 척, Y = (858.75 - py)/4.306 척, 1척 = 0.30303 m.
 2층 평면 = 시트 y + 431. 아래 방·문 px 목록 중 2층 것은 옛 기준(시트 y + 434)으로 적혀 있어 Y2() 로 3 px 보정.
 외부 장식(띠·처마·창 둘레·탑·박공·굴뚝 …)은 gyeonggi_details.py, 양쪽 날개(角家)는 gyeonggi_wing.py(v3.9).
 
-실행:  .venv/Scripts/python -I scripts/keijo1938/build_gyeonggi.py [--render]
+실행:  .venv/Scripts/python -I scripts/build_gyeonggi.py [--render]
 """
 import os, subprocess, sys, json
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "out", "keijo1938", "gyeonggi")
-NODE = os.environ.get("SCULTA_NODE_HOME", "/usr/local")   # sculta-3d 를 전역 설치한 Node 의 접두(WSL 안 경로; nvm 이면 ~/.nvm/versions/node/vXX 를 펼친 값)
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+OUT = os.path.join(BLD, "out")
+NODE = os.environ.get("SCULTA_NODE_HOME", "/usr/local")   # sculta-3d 를 전역 설치한 Node 의 접두(WSL 안 경로; nvm 이면 ~/.nvm/versions/node/vXX)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # ---------------- 단위·평면 보정 ----------------

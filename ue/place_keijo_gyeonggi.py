@@ -8,12 +8,12 @@
 위치 · 방향은 그 배치를 그대로 따른다(Gyeonggi_Exterior_Shell 의 변환을 읽음). 옛 임시 위치(6200, 48000) 는 쓰지 않는다.
 하는 일: 이름이 같은 액터는 StaticMesh 만 /…/{VER}/Meshes 로 바꾸고 변환을 다시 맞춘다, 없는 액터는 새로 놓는다,
   목록에 없는 액터(따로 놓였던 꽃줄 장식 — v3 는 외피 메시에 합쳐 내보냄)는 지운다. 바꾼 액터 패키지는 저장한다.
-처음 실행 때 원래 상태를 out/keijo1938/gyeonggi/ue/ue_placement_before_v3.json 에 남긴다(있으면 그대로 둠). 옛 에셋은 지우지 않는다.
+처음 실행 때 원래 상태를 out/ue/ue_placement_before_v3.json 에 남긴다(있으면 그대로 둠). 옛 에셋은 지우지 않는다.
 문 상호작용(여닫기)은 다음 단계(README: UE 단계에서 만든다).
 """
 import sys, json, math, os, re, glob
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
-sys.path.insert(0, ROOT + "/scripts")
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")  # 건물 폴더(이 레포)
+sys.path.insert(0, BLD + "/scripts")
 from ue_mcp import UeMcp, UeMcpError
 
 VER = next((a for a in sys.argv[1:] if not a.startswith("--")), "v3")
@@ -23,7 +23,7 @@ DOORS = FOLDER + "/DoorLeaves"
 MESH = f"/Game/OpenWorldSeoul/Keijo1938/Gyeonggi/{VER}/Meshes"
 PROJ = os.environ.get("UE_PROJECT_DIR", os.path.expanduser("~/Documents/Unreal Projects/OpenWorldSeoul")).replace("\\", "/")
 EXT = PROJ + "/Content/__ExternalActors__/Gyeongbokgung"
-OUTD = ROOT + "/out/keijo1938/gyeonggi/ue"
+OUTD = BLD + "/out/ue"
 man = json.load(open(OUTD + "/gyeonggi_ue_manifest.json", encoding="utf-8"))
 
 

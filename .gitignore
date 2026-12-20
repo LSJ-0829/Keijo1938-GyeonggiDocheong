@@ -1,4 +1,17 @@
+# 환경
+.venv/
 __pycache__/
 *.pyc
+
+# 결과물(빌드 · 렌더 · 점검 이미지 · 하네스 기록) — 다시 만들 수 있다
 out/
-data/keijo1938/buildings/*/drawings_nara/
+
+# 큰 바이너리 · 공개하지 않는 것(국가기록원 도면 이미지)
+*.blend
+*.blend1
+*.glb
+*.fbx
+*.jpg
+*.jpeg
+*.png
+!renders/*.png

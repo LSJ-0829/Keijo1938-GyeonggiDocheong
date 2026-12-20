@@ -1,10 +1,10 @@
 """하네스 관문(gate). 낮은 노력 모델도 max 세션과 같은 확인을 빠뜨리지 않게, 끝내기 전에 단계별 증거를 검사한다.
 
-.venv/Scripts/python -I tools/keijo_harness/gate.py check        사람이 보는 점검표(통과 여부)
-.venv/Scripts/python -I tools/keijo_harness/gate.py zf <json>    겹침 결과를 허용 목록(accepted_zf.json)과 대조해 state 에 기록
-.venv/Scripts/python -I tools/keijo_harness/gate.py waive "<이유>"  이번 작업에서 관문을 건너뜀(사용자가 그렇게 말한 경우만)
+.venv/Scripts/python -I harness/gate.py check        사람이 보는 점검표(통과 여부)
+.venv/Scripts/python -I harness/gate.py zf <json>    겹침 결과를 허용 목록(accepted_zf.json)과 대조해 state 에 기록
+.venv/Scripts/python -I harness/gate.py waive "<이유>"  이번 작업에서 관문을 건너뜀(사용자가 그렇게 말한 경우만)
 훅: UserPromptSubmit 훅(prompt_hook.py)이 요청 때 원본 시각을 src_snapshot.json 에 남기고, Stop 훅이 --hook stop 으로 부른다.
-    그 뒤 모델링 원본(scripts/keijo1938/*.py)을 고쳤는데 증거가 모자라면 한 번 막고(decision block) 빠진 단계를 알려 준다. stop_hook_active 면 다시 막지 않는다.
+    그 뒤 모델링 원본(scripts/*.py)을 고쳤는데 증거가 모자라면 한 번 막고(decision block) 빠진 단계를 알려 준다. stop_hook_active 면 다시 막지 않는다.
 
 검사 항목(원본을 고친 시각 이후여야 함)
   R 판독   current/readings.md: 부재마다 서로 다른 도면·보기 2 개 이상 + 결정 표
@@ -22,14 +22,15 @@ import sys
 sys.stdout.reconfigure(encoding='utf-8')
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 HERE = os.path.dirname(os.path.abspath(__file__))
-CUR = os.path.join(ROOT, "out", "keijo1938", "harness", "current")
+CUR = os.path.join(BLD, "out", "harness", "current")
 ST = os.path.join(CUR, "state.json")
-SRC_GLOB = [os.path.join(ROOT, "scripts", "keijo1938", n) for n in
+SRC_GLOB = [os.path.join(BLD, "scripts", n) for n in
             ("build_gyeonggi.py", "gyeonggi_details.py", "gyeonggi_wing.py", "essentials_gyeonggi.py", "kit.py")]
-GLB = os.path.join(ROOT, "out", "keijo1938", "gyeonggi", "gyeonggi.glb")
-NOTES = os.path.join(ROOT, "data", "keijo1938", "buildings", "30_경기도청", "MODEL_NOTES.md")
+GLB = os.path.join(BLD, "out", "gyeonggi.glb")
+NOTES = os.path.join(BLD, "notes", "MODEL_NOTES.md")
 SRC_RE = re.compile(r"(build_gyeonggi|gyeonggi_details|gyeonggi_wing|essentials_gyeonggi|kit)\.py")   # (참고용)
 
 
@@ -92,7 +93,7 @@ def readings_ok():
     return True, f"부재 {len(per)} · 결정 {dec}"
 
 
-SNAP = os.path.join(ROOT, "out", "keijo1938", "harness", "src_snapshot.json")
+SNAP = os.path.join(BLD, "out", "harness", "src_snapshot.json")
 
 
 def snapshot():

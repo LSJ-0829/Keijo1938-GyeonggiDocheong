@@ -13,10 +13,10 @@
   * 사용자 제공 정면/단면/평면/3D 아이소메트릭 레퍼런스 시트
 
 실행 예:
-  blender -b --factory-startup -P scripts/keijo1938/ornament_festoon/build_festoon_ornament.py
+  blender -b --factory-startup -P scripts/ornament_festoon/build_festoon_ornament.py
 결과:
-  out/keijo1938/gyeonggi/ornament_festoon/gyeonggi_entrance_festoon.blend
-  out/keijo1938/gyeonggi/ornament_festoon/gyeonggi_entrance_festoon.glb
+  out/ornament_festoon/gyeonggi_entrance_festoon.blend
+  out/ornament_festoon/gyeonggi_entrance_festoon.glb
 """
 import os
 import math
@@ -24,8 +24,9 @@ import bpy
 import bmesh
 from mathutils import Vector, Matrix
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-OUT_DIR = os.path.join(ROOT, "out", "keijo1938", "gyeonggi", "ornament_festoon")
+BLD = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+OUT_DIR = os.path.join(BLD, "out", "ornament_festoon")
 COLLECTION_NAME = "Entrance_Festoon_Ornament"
 OBJECT_NAME = "DET_Entrance_Festoon"
 MAT_NAME = "M_Stone__SRC"

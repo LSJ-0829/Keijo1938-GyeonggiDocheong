@@ -3,7 +3,7 @@
 작업 순서(사용자 지시 2026-12-11): 형태를 고칠 때는 질감 없이(단색) 고치고, 맨 마지막에만 이 스크립트로 질감을 입힌다.
   1) build_gyeonggi.py → 2) blend_gyeonggi.py (질감 없는 .blend 를 새로 만듦) → 3) 이 스크립트
 
-"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b out/keijo1938/gyeonggi/gyeonggi.blend -P scripts/keijo1938/apply_textures_gyeonggi.py -- [--bond english] [--strip] [--only M_Brick M_Stone] [--render]
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b out/gyeonggi.blend -P scripts/apply_textures_gyeonggi.py -- [--bond english] [--strip] [--only M_Brick M_Stone] [--render]
 
 - 질감: 벽돌 = scripts/textures/brick_bonds.py(out/textures/brick/; 아치 · 부채 · 굴뚝 덮개 = --bond arch, 줄눈 없음), 그 밖 = scripts/textures/material_textures.py(out/textures/materials/).
 - UV: blend_gyeonggi.py 의 상자 투영(1 UV = 1 m)을 쓰고 매핑 노드로 meta.json 의 tile_size_m 에 맞춘다.
@@ -14,8 +14,9 @@
 import bpy, bmesh, os, sys, json, math
 from mathutils import Vector
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "out", "keijo1938", "gyeonggi")
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+OUT = os.path.join(BLD, "out")
 TEX = os.path.join(ROOT, "out", "textures")
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d):

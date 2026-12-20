@@ -1,14 +1,14 @@
-"""경기도청 GLB(+충돌 GLB) → 건물만 담은 .blend (Blender 헤드리스). 모델링 원칙: data/keijo1938/MODELING_PRINCIPLES.md
+"""경기도청 GLB(+충돌 GLB) → 건물만 담은 .blend (Blender 헤드리스). 모델링 원칙: Keijo1938/docs/MODELING_PRINCIPLES.md
 
-"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P scripts/keijo1938/blend_gyeonggi.py [-- --render]
-결과: out/keijo1938/gyeonggi/gyeonggi.blend  (단위 m, 원점 = 정면 중앙 지면, 정면 = -Y)
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P scripts/blend_gyeonggi.py [-- --render]
+결과: out/gyeonggi.blend  (단위 m, 원점 = 정면 중앙 지면, 정면 = -Y)
 - 컬렉션: Exterior_Shell / Interior_Shell / Openings_Windows / Openings_Doors / Collision(UCX_, 와이어 표시·렌더 제외)
 - 같은 원형을 쓰는 창·문은 메시 데이터를 공유(Alt+D 와 같음). 문짝 오브젝트 원점 = 경첩.
 - UV: 면 방향별 상자 투영, 1 UV = 1 m (텍셀 밀도는 재질에서 512 px/m 로 통일)
 """
 import bpy, bmesh, os, sys, math
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "out", "keijo1938", "gyeonggi")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out")
 RENDER = "--render" in sys.argv
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -119,7 +119,7 @@ for o in bpy.data.objects:
     bm.to_mesh(o.data); bm.free()
 
 # 외벽의 실내 쪽 면 = 회반죽(외피 메시 안에서 재질 슬롯만 나눔). 면 중심을 법선 방향으로 2 cm 옮겨 외피 안쪽 영역이면 실내 면
-sys.path.insert(0, os.path.join(os.path.dirname(OUT), "..", "..", "scripts", "keijo1938"))
+sys.path.insert(0, os.path.join(os.path.dirname(OUT), "scripts"))
 from build_gyeonggi import INNER_T, Z_1F, PASSAGE_EXT_T
 ext = bpy.data.objects["EXT_walls"]; plaster = bpy.data.objects["INT_structure"].active_material
 ext.data.materials.append(plaster); slot = len(ext.data.materials) - 1

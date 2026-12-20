@@ -1,17 +1,18 @@
 """경기도청 최종 렌더(질감 입힌 .blend → Cycles). 렌더용 하늘·해·땅·카메라는 임시로 만들고 gyeonggi.blend 에는 저장하지 않는다.
 
-"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --disable-autoexec out/keijo1938/gyeonggi/gyeonggi.blend -P scripts/keijo1938/render_gyeonggi.py -- [--preview] [--only front rear ...] [--image-textures] [--save-blend] [--views 보기.json]
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --disable-autoexec out/gyeonggi.blend -P scripts/render_gyeonggi.py -- [--preview] [--only front rear ...] [--image-textures] [--save-blend] [--views 보기.json]
 - 재질: 기본은 Blender 5.2 Online Essentials 재질(essentials_gyeonggi.py, 사용자 지시 2026-12-19 "Blender 에서 제공하는 종합 텍스쳐를 렌더링 단계에서 적용").
   --image-textures 를 주면 UE 와 같은 PBR 이미지 질감(apply_textures_gyeonggi.py)으로 렌더한다(결과 이름 끝 _imgtex).
-- --save-blend: 렌더 장면(Essentials 재질 · 하늘 · 해 · 땅 · 카메라)을 out/keijo1938/gyeonggi/gyeonggi_render.blend 로 따로 저장한다.
+- --save-blend: 렌더 장면(Essentials 재질 · 하늘 · 해 · 땅 · 카메라)을 out/gyeonggi_render.blend 로 따로 저장한다.
 - 하늘은 Blender 물리 하늘(Nishita). Essentials HDRI(City · Courtyard · Sunrise)는 현대 건물 · 들판이 배경과 유리 반사에 비쳐 쓰지 않는다.
-결과: out/keijo1938/gyeonggi/render/final_<보기>.png (1920 × 1080, AgX). --preview 는 절반 해상도 · 적은 표본.
+결과: out/render/final_<보기>.png (1920 × 1080, AgX). --preview 는 절반 해상도 · 적은 표본.
 """
 import bpy, os, sys, math
 from mathutils import Vector
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "out", "keijo1938", "gyeonggi", "render")
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+OUT = os.path.join(BLD, "out", "render")
 os.makedirs(OUT, exist_ok=True)
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 PREVIEW = "--preview" in argv
@@ -102,7 +103,7 @@ cam.data.clip_start = 0.05; cam.data.clip_end = 1000
 if SAVE_BLEND:                                                      # 렌더 장면을 따로 저장(gyeonggi.blend 는 그대로 = UE 용 이미지 질감)
     cam.location, cam.data.lens = (-30.0, -36.0, 1.7), 24
     cam.rotation_euler = (Vector((3.0, 6.0, 6.5)) - Vector(cam.location)).to_track_quat("-Z", "Y").to_euler()
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "out", "keijo1938", "gyeonggi", "gyeonggi_render.blend"), copy=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLD, "out", "gyeonggi_render.blend"), copy=True)
     print("SAVED gyeonggi_render.blend")
 
 # (이름, 카메라, 바라보는 점, 렌즈 mm, 노출)

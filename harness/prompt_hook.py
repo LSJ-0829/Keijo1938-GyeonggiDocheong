@@ -19,7 +19,7 @@ except Exception:
     pass
 if re.search(r"도면|모델링|박공|패디먼트|굴뚝|지붕|석재|벽돌|창문|아치|띠|머릿돌|장식|어색|렌더|UE5?|언리얼|keijo|경기도청|경성|탑|현관|날개", p, re.I):
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext":
-        "[keijo 하네스] 경성1938 모델링 작업이면 먼저 Skill keijo-model 을 불러 그 0–6 단계를 순서대로 한다: "
+        "[keijo 하네스] 경성1938 모델링 작업이면 먼저 Skill keijo-model 을 불러 그 0–6 단계를 순서대로 한다(명령은 건물 폴더 Keijo1938-buildings/<NN> 에서): "
         "task.py start → 지금 모양 보기 → dwg.py 로 부재마다 두 도면 이상 숫자 판독(task.py read/decide) → 수정 → "
-        "tools/keijo_harness/pipe.sh → shots.py → sheet_qa.jpg·sheet_cmp.jpg 를 Read 로 직접 봄(어긋나면 다시) → MODEL_NOTES → gate.py check. "
+        "harness/pipe.sh → shots.py → sheet_qa.jpg·sheet_cmp.jpg 를 Read 로 직접 봄(어긋나면 다시) → MODEL_NOTES → gate.py check. "
         "Stop 훅이 증거 없이 끝내면 막는다."}}, ensure_ascii=False))

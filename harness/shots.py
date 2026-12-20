@@ -1,8 +1,8 @@
 """하네스 4단계: 미리보기 렌더 + 도면 겹침 비교 + 한 장 모음(contact sheet).
-.venv/Scripts/python -I tools/keijo_harness/shots.py [--tex]
+.venv/Scripts/python -I harness/shots.py [--tex]
   1) (--tex) 질감 · 꽃줄 다시 입힘(apply_textures → place_festoon) — 질감은 마지막 단계 원칙: 형태 확인 중에는 빼도 된다
   2) render_gyeonggi --preview --views current/views.json → current/qa_<이름>.png
-  3) compare_gyeonggi <state.cmp 보기들> → out/keijo1938/gyeonggi/cmp/<보기>_ovl.png
+  3) compare_gyeonggi <state.cmp 보기들> → out/cmp/<보기>_ovl.png
   4) current/sheet_qa.jpg · current/sheet_cmp.jpg  ← 이 두 장을 Read 로 반드시 본다(gate 가 대화 기록에서 확인)
 """
 import json
@@ -12,16 +12,17 @@ import sys
 
 from PIL import Image
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CUR = os.path.join(ROOT, "out", "keijo1938", "harness", "current")
-OUT = os.path.join(ROOT, "out", "keijo1938", "gyeonggi")
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+CUR = os.path.join(BLD, "out", "harness", "current")
+OUT = os.path.join(BLD, "out")
 BL = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-S = os.path.join(ROOT, "scripts", "keijo1938")
+S = os.path.join(BLD, "scripts")
 
 
 def run(args, log):
     with open(os.path.join(CUR, log), "w", encoding="utf-8", errors="replace") as f:
-        r = subprocess.run(args, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT)
+        r = subprocess.run(args, cwd=BLD, stdout=f, stderr=subprocess.STDOUT)
     print(log, "rc", r.returncode)
     return r.returncode
 

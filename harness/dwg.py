@@ -1,5 +1,5 @@
 """도면 판독 도구(하네스 1단계). Opus 5.5 max 세션이 쓰던 판독 순서를 명령 하나씩으로 굳힌 것.
-.venv/Scripts/python -I tools/keijo_harness/dwg.py <명령> ...
+.venv/Scripts/python -I harness/dwg.py <명령> ...
 
   ls                                  도면 번호 · 파일 · 크기
   views                               compare_gyeonggi.VIEWS 보정 목록(보기 이름 · 도면 · 방향 · px/m)
@@ -13,7 +13,7 @@
   px2m  <보기> px py                   VIEWS 보정으로 도면 px → 모델 (가로, 높이) m
   m2px  <보기> u z                     모델 m → 도면 px(어디를 잘라 볼지)
 
-출력 그림: out/keijo1938/harness/current/dwg/ (작업 폴더 — task.py 가 만든다)
+출력 그림: out/harness/current/dwg/ (작업 폴더 — task.py 가 만든다)
 """
 import glob
 import json
@@ -23,10 +23,11 @@ import sys
 
 from PIL import Image, ImageDraw, ImageOps
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DWG = os.path.join(ROOT, "data", "keijo1938", "buildings", "30_경기도청", "drawings_nara")
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+DWG = os.path.join(ROOT, "data", "buildings", "30_경기도청", "drawings_nara")
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTD = os.path.join(ROOT, "out", "keijo1938", "harness", "current", "dwg")
+OUTD = os.path.join(BLD, "out", "harness", "current", "dwg")
 PY = sys.executable
 
 
@@ -38,7 +39,7 @@ def dfile(did):
 
 
 def views():
-    sys.path.insert(0, os.path.join(ROOT, "scripts", "keijo1938"))
+    sys.path.insert(0, os.path.join(BLD, "scripts"))
     import compare_gyeonggi as C          # bpy 없이도 import 된다(try/except)
     return C.VIEWS
 

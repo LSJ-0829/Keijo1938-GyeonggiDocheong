@@ -1,17 +1,17 @@
 """작업 시작 · 판독 기록(하네스 0 · 1단계).
-.venv/Scripts/python -I tools/keijo_harness/task.py start "<사용자 요청 한 줄>"
-    → out/keijo1938/harness/current/ 를 새로 만든다(옛 것은 out/keijo1938/harness/archive/<시각>/ 로 옮김).
+.venv/Scripts/python -I harness/task.py start "<사용자 요청 한 줄>"
+    → out/harness/current/ 를 새로 만든다(옛 것은 out/harness/archive/<시각>/ 로 옮김).
       readings.md(판독표) · views.json(미리보기 카메라) · state.json(단계 기록)
-.venv/Scripts/python -I tools/keijo_harness/task.py read <부재> <도면> <보기/위치> <px 값> <m 값> "<메모>"
+.venv/Scripts/python -I harness/task.py read <부재> <도면> <보기/위치> <px 값> <m 값> "<메모>"
     → 판독표에 한 줄 추가. 한 부재마다 서로 다른 도면 · 보기 2 개 이상이 있어야 gate 를 통과한다.
-.venv/Scripts/python -I tools/keijo_harness/task.py decide <부재> "<값>" "<근거(우선순위)>"
+.venv/Scripts/python -I harness/task.py decide <부재> "<값>" "<근거(우선순위)>"
     → 결정 표에 한 줄(도면 > spec > 양식 > 가족값, 1:20 > 1:100, 1938 전 사진 > 설계, 변경도 > 신축도).
-.venv/Scripts/python -I tools/keijo_harness/task.py view <이름> cx cy cz tx ty tz [렌즈=40] [EV=0]
+.venv/Scripts/python -I harness/task.py view <이름> cx cy cz tx ty tz [렌즈=40] [EV=0]
     → 미리보기 카메라 추가(render_gyeonggi --views 형식, 5번째 값 = 노출 EV; 실내는 task.py view … 렌즈 EV 로 4–5).
       고친 부재마다 2 개 이상(정면 + 비스듬히/위/뒤).
-.venv/Scripts/python -I tools/keijo_harness/task.py cmp <compare 보기 이름> ...
+.venv/Scripts/python -I harness/task.py cmp <compare 보기 이름> ...
     → 도면 겹침 비교에 쓸 compare_gyeonggi 보기 등록.
-.venv/Scripts/python -I tools/keijo_harness/task.py status
+.venv/Scripts/python -I harness/task.py status
 """
 import json
 import os
@@ -19,8 +19,9 @@ import shutil
 import sys
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-H = os.path.join(ROOT, "out", "keijo1938", "harness")
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+H = os.path.join(BLD, "out", "harness")
 CUR = os.path.join(H, "current")
 RD = os.path.join(CUR, "readings.md")
 ST = os.path.join(CUR, "state.json")

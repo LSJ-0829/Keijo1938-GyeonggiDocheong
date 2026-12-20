@@ -1,16 +1,17 @@
 """경기도청 블록아웃 검증 이미지: 평면 단면(1·2층) ↔ 평면도, 정면 정투영 ↔ 정면도 겹침.
 
-.venv/Scripts/python -I scripts/keijo1938/check_gyeonggi.py
-출력: out/keijo1938/gyeonggi/check_plan_1F.png, check_plan_2F.png, check_front.png
+.venv/Scripts/python -I scripts/check_gyeonggi.py
+출력: out/check_plan_1F.png, check_plan_2F.png, check_front.png
 """
 import math
 import os
 import numpy as np, trimesh
 from PIL import Image, ImageDraw
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "out", "keijo1938", "gyeonggi")
-DWG = os.path.join(ROOT, "data", "keijo1938", "buildings", "30_경기도청", "drawings_nara")
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+OUT = os.path.join(BLD, "out")
+DWG = os.path.join(ROOT, "data", "buildings", "30_경기도청", "drawings_nara")
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_gyeonggi as B

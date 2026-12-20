@@ -10,7 +10,7 @@ Opus 5.5 **max** 세션의 모델링 순서(판독을 숫자로 → 수정 → �
 | 요청 훅 | `prompt_hook.py` (UserPromptSubmit, `~/.claude/settings.json`) | 모델링 요청이면 스킬을 쓰라고 맥락 추가 + 원본 시각 스냅숏 |
 | 끝내기 관문 | `gate.py --hook stop` (Stop) | 이번 요청에서 원본을 고쳤는데 판독표 · 겹침 OK · 미리보기/대조 그림 · 그림을 실제로 Read · MODEL_NOTES 가 없으면 한 번 막음 |
 | 판독 | `dwg.py` | ls · views · over · crop(px 눈금) · lines · prof · px2m · m2px |
-| 작업 기록 | `task.py` | start · read · decide · view · cmp · status → `out/keijo1938/harness/current/` |
+| 작업 기록 | `task.py` | start · read · decide · view · cmp · status → `out/harness/current/` |
 | 빌드 | `pipe.sh <태그>` | Sculta 엄격 빌드 → check → blend → 상한 없는 겹침 → `gate.py zf`(허용 `accepted_zf.json`) |
 | 확인 | `shots.py [--tex]` | 미리보기 렌더 · 도면 겹침 → `sheet_qa.jpg` · `sheet_cmp.jpg` |
 | 원본 도구 | `lines.py` · `prof.py` · `zf_all.py` | max 세션이 scratchpad 에 만들어 쓰던 것(옮겨 보존) |

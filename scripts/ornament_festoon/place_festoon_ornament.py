@@ -6,14 +6,15 @@
 - 머티리얼은 기존 씬의 `M_Stone__SRC` 데이터블록을 그대로 공유(1 UV = 1 m 'Float2' UV 규약 동일).
 
 실행 예:
-  blender -b --disable-autoexec out/keijo1938/gyeonggi/gyeonggi.blend -P scripts/keijo1938/ornament_festoon/place_festoon_ornament.py
+  blender -b --disable-autoexec out/gyeonggi.blend -P scripts/ornament_festoon/place_festoon_ornament.py
 """
 import os
 import sys
 import bpy
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-ASSET_BLEND = os.path.join(ROOT, "out", "keijo1938", "gyeonggi", "ornament_festoon", "gyeonggi_entrance_festoon.blend")
+BLD = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+ASSET_BLEND = os.path.join(BLD, "out", "ornament_festoon", "gyeonggi_entrance_festoon.blend")
 COLLECTION_NAME = "Entrance_Festoon_Ornament"
 OBJECT_NAME = "DET_Entrance_Festoon"
 MAT_NAME = "M_Stone__SRC"

@@ -2,8 +2,8 @@
 
 실행(에디터를 닫고, 명령줄 커맨드렛):
   "<UE_5.8>/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "<uproject>" -run=pythonscript
-      -script="<repo>/ue/import_keijo_gyeonggi.py" -unattended -nopause -nosplash -nullrhi
-입력: out/keijo1938/gyeonggi/ue/ (scripts/keijo1938/export_ue_gyeonggi.py)
+      -script="ue/import_keijo_gyeonggi.py" -unattended -nopause -nosplash -nullrhi
+입력: out/ue/ (scripts/export_ue_gyeonggi.py)
   gyeonggi_building.fbx     Exterior_Shell · Interior_Shell · Windows · Door_Frames + UCX_<메시>_### (걸어 다닐 충돌)
   gyeonggi_doorleaves.fbx   DoorLeaf_## (원점 = 경첩, 문 상호작용은 나중 단계)
   gyeonggi_ue_manifest.json 재질 슬롯 → 질감(BC · ORM · N DirectX) · 색조 · 아치 벽돌 매개변수 · 문짝 배치
@@ -15,8 +15,10 @@
 """
 import json, os, unreal
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace("\\", "/")
-UEDIR = f"{ROOT}/out/keijo1938/gyeonggi/ue"
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+BLD, ROOT = BLD.replace("\\", "/"), ROOT.replace("\\", "/")
+UEDIR = f"{BLD}/out/ue"
 SAVED = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir())
 _cfg = os.path.join(SAVED, "import_keijo_gyeonggi.json")
 VER = json.load(open(_cfg, encoding="utf-8"))["version"] if os.path.exists(_cfg) else "v3"

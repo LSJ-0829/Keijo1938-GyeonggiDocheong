@@ -1,5 +1,5 @@
 """gyeonggi.blend 점검: 문짝 오브젝트 원점 = 경첩, 닫힘 각도 = gyeonggi_doors.json.
-"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b out/keijo1938/gyeonggi/gyeonggi.blend -P scripts/keijo1938/check_gyeonggi_blend.py
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b out/gyeonggi.blend -P scripts/check_gyeonggi_blend.py
 """
 import bpy, json, os
 OUT = os.path.dirname(bpy.data.filepath)

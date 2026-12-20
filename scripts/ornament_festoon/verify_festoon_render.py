@@ -10,7 +10,7 @@
 6. 중앙 현관 건축 맥락 뷰 — 아치·이맛돌·2층 발코니와 함께 확인 (verify_context_34.png)
 
 실행 예:
-  blender -b --disable-autoexec out/keijo1938/gyeonggi/gyeonggi.blend -P scripts/keijo1938/ornament_festoon/verify_festoon_render.py
+  blender -b --disable-autoexec out/gyeonggi.blend -P scripts/ornament_festoon/verify_festoon_render.py
 """
 import os
 import sys
@@ -18,13 +18,14 @@ import math
 import bpy
 from mathutils import Vector
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-OUT_DIR = os.path.join(ROOT, "out", "keijo1938", "gyeonggi", "ornament_festoon")
+BLD = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+OUT_DIR = os.path.join(BLD, "out", "ornament_festoon")
 DWG_47425 = os.path.join(
-    ROOT, "data", "keijo1938", "buildings", "30_경기도청", "drawings_nara",
+    ROOT, "data", "buildings", "30_경기도청", "drawings_nara",
     "1909_0000047425_내부청사신축공사설계도_현관정면상세_7.jpg",
 )
-sys.path.insert(0, os.path.join(ROOT, "scripts", "keijo1938"))
+sys.path.insert(0, os.path.join(BLD, "scripts"))
 
 
 def setup_cycles_and_lighting(samples: int = 96):

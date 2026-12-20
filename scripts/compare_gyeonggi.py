@@ -1,7 +1,7 @@
 """도면 대조 렌더: 모델을 도면과 같은 범위·축척의 정사영으로 렌더하고 도면 크롭과 나란히(sbs)·겹쳐(ovl) 저장.
 
-"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P scripts/keijo1938/compare_gyeonggi.py -- [보기이름 ...]
-결과: out/keijo1938/gyeonggi/cmp/<보기>_sbs.png (왼쪽 도면, 오른쪽 렌더), <보기>_ovl.png (렌더 위에 도면 선을 곱하기)
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P scripts/compare_gyeonggi.py -- [보기이름 ...]
+결과: out/cmp/<보기>_sbs.png (왼쪽 도면, 오른쪽 렌더), <보기>_ovl.png (렌더 위에 도면 선을 곱하기)
 도면 px → 모델 좌표 보정은 VIEWS 에 있다(MODEL_NOTES.md '재보정 판독'과 같은 값).
 """
 import os, sys, math, glob
@@ -10,10 +10,11 @@ try:
 except ImportError:
     bpy = None
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "out", "keijo1938", "gyeonggi")
+BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
+ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
+OUT = os.path.join(BLD, "out")
 CMP = os.environ.get("CMP_DIR") or os.path.join(OUT, "cmp")
-DWG = os.path.join(ROOT, "data", "keijo1938", "buildings", "30_경기도청", "drawings_nara")
+DWG = os.path.join(ROOT, "data", "buildings", "30_경기도청", "drawings_nara")
 
 # 이름: (도면 파일 일부, 크롭 x0 y0 x1 y1, 보는 쪽 'front'(-Y 에서) | 'rear'(+Y 에서), px→X 함수 계수 (cx, kx), px→Z (gy, kz))
 # front: X = (px - cx)/kx ; rear(도면 오른쪽 = -X): X = -(px - cx)/kx ; Z = (gy - py)/kz
@@ -235,7 +236,7 @@ def main():
     import json, subprocess
     job = os.path.join(CMP, "_job.json")
     json.dump([[p, d, b, s, n] for (p, d, b, s), n in done], open(job, "w", encoding="utf-8"))
-    py = os.path.join(ROOT, ".venv", "Scripts", "python.exe") if os.name == "nt" else os.environ.get(
+    py = os.path.join(BLD, ".venv", "Scripts", "python.exe") if os.name == "nt" else os.environ.get(
         "GYEONGGI_PY", "python3"
     )
     r = subprocess.run([py, "-I", os.path.abspath(__file__), "--composite", job], capture_output=True, text=True)

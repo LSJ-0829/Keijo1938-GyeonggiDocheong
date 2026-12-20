@@ -1,7 +1,7 @@
 """모델 층 단면(실내 벽)을 평면도 47421 위에 겹쳐 그린다 — 칸막이 누락·문만 있고 벽 없는 곳 찾기.
 
-.venv/Scripts/python -I scripts/keijo1938/plan_overlay_gyeonggi.py
-결과: out/keijo1938/gyeonggi/plan_overlay_1F.png, _2F.png
+.venv/Scripts/python -I scripts/plan_overlay_gyeonggi.py
+결과: out/plan_overlay_1F.png, _2F.png
   빨강 = 모델 벽 단면(문·창 높이 중간), 파랑 = 문 위치, 바탕 = 도면(1층 아래쪽 / 2층 위쪽 그림)
 """
 import os, sys, glob
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_gyeonggi as B
 
-D = os.path.join(B.ROOT, "data", "keijo1938", "buildings", "30_경기도청")
+D = os.path.join(B.ROOT, "data", "buildings", "30_경기도청")
 src = [p for p in glob.glob(os.path.join(D, "**", "*.jpg"), recursive=True) if "47421" in os.path.basename(p)][0]
 img0 = Image.open(src).convert("RGB")
 sc = trimesh.load(os.path.join(B.OUT, "gyeonggi.glb"))

@@ -1,6 +1,6 @@
 # 경기도청(구 내부 청사, 1910 준공) 모델 근거와 결정 기록
 
-공통 원칙은 `data/keijo1938/MODELING_PRINCIPLES.md` 에 있다. 이 문서는 그 원칙을 이 건물에 어떻게 적용했는지 적는다.
+공통 원칙은 `Keijo1938/docs/MODELING_PRINCIPLES.md` 에 있다. 이 문서는 그 원칙을 이 건물에 어떻게 적용했는지 적는다.
 
 ## 결정 (사용자, 2026-12-10)
 - **기준 시점:** 1910년 완공 당시 그대로 본다. **설계도대로** 만들고, 1938년까지의 개조는 넣지 않는다.
@@ -52,7 +52,7 @@
    - `Interior_Shell`: INT_structure(칸막이, 바닥판, 천장·다락, 굴뚝몸 6), INT_stairs(계단 4), INT_passage_steps, INT_passage_paving
    - `Openings/Windows`: 창 134개. 크기별 원형 11종(창틀 + 유리)을 인스턴스로 배치했다.
    - `Openings/Doors`: 문 개구 56개, 문틀 원형 6종, 문짝 원형 6종을 인스턴스로 배치했다.
-   - **문짝 원점 = 경첩**(아래 모서리)이다. 목록은 `out/keijo1938/gyeonggi/gyeonggi_doors.json` 에 있다: 노드 이름, 경첩 좌표, 닫힘 각도, 여는 각도(방 쪽 ±90°), 크기.
+   - **문짝 원점 = 경첩**(아래 모서리)이다. 목록은 `out/gyeonggi_doors.json` 에 있다: 노드 이름, 경첩 좌표, 닫힘 각도, 여는 각도(방 쪽 ±90°), 크기.
 3. **두께와 텍셀:**
    - 외벽 0.44~0.45 m, 칸막이 0.14~0.27 m 다(평면 2~4 px). 단면 폴리곤은 없고 모두 닫힌 입체다(Sculta strict, WT ok, NM 0).
    - UV 는 Blender 단계에서 상자 투영, 1 UV = 1 m 다. 재질은 512 px/m 로 맞춘다.
@@ -73,7 +73,7 @@
 - **창:** 정면·배면·측면도와 평면도의 개구를 하나씩 읽은 위치에 134개를 두었다(척, 빌더 `BAR_F/BAR_B/WSIDE/WINNER`).
   - 창은 10종이다: 몸체 1층 평창, 2층 평아치, 날개 1층 반원아치, 2층 쌍창, 중앙 2층 세 창, 측면·배면 평창, 계단참 아래 작은 창.
   - 창틀은 모양을 따라 만들었고 문설주·가로살·창살·채광창까지 넣었다.
-- **외부 디테일** (`scripts/keijo1938/gyeonggi_details.py`):
+- **외부 디테일** (`scripts/gyeonggi_details.py`):
   - 걸레받이·물끊기·띠돌림 2단·아키트레이브·코니스를 둘레 띠로 둘렀다. 개구부 자리는 잘라냈다.
   - 날개 앞면: 띠 거친돌, 반원아치와 쐐기돌, 벽기둥과 까치발, 쌍창 액자. 파라펫 받침 4개, 햇살무늬 반원 박공(R 1.52 m), 둥근 창(십자 창살).
   - 몸체 칸: 창 둘레, 이맛돌, 귀 장식, 까치발 창대, 모서리 돌, 반원 환기구, 프리즈 까치발.
@@ -82,8 +82,8 @@
 - **실내:** 계단 난간동자(선반 가공형), 엄지기둥과 공 장식, 손스침을 넣었다. 두 참 사이는 열린 계단 우물(0.12 m)이다. 문짝은 판문이다.
 
 ## v3.1 (2026-12-11) — 감실(aedicula)·탑 윗부분·배면 재작업, 도면 대조 렌더 + 검증 에이전트
-- **도면 대조 렌더:** `scripts/keijo1938/compare_gyeonggi.py`(Blender) 가 정사영을 도면 크롭과 같은 범위·축척으로 렌더한다.
-  - 결과는 `out/keijo1938/gyeonggi/cmp/<보기>_sbs.png`(나란히) 와 `_ovl.png`(겹침)다.
+- **도면 대조 렌더:** `scripts/compare_gyeonggi.py`(Blender) 가 정사영을 도면 크롭과 같은 범위·축척으로 렌더한다.
+  - 결과는 `out/cmp/<보기>_sbs.png`(나란히) 와 `_ovl.png`(겹침)다.
   - 보기: front_full, rear_full, rear_centre, rear_wing, tower_front, aed_front, tower_rear.
   - 고칠 때마다 다시 렌더하고, 별도 검증 에이전트가 이미지를 보고 차이를 보고한다.
 - **도면 보정값**(px → m):
@@ -221,7 +221,7 @@
 - 날개 뒷벽 붙임기둥의 내밀기(0.26–0.34 m): 입면에서 깊이를 읽을 수 없어 정했다.
 - 감실 안쪽 구조(속 빈 정도)와 덮개 깊이 0.95 m: 측면 단면(47438)의 갓 깊이 ≈ 0.9 m 에서 정했다.
 
-## 점검 (2026-12-11, v3, `scripts/keijo1938/check_gyeonggi.py`)
+## 점검 (2026-12-11, v3, `scripts/check_gyeonggi.py`)
 - **평면 겹침:** 1·2층 벽, 문, 계단이 평면도 선과 일치한다(`check_plan_1F/2F.png`, 2층 yoff −431).
 - **정면 겹침:** 외곽, 창, 띠, 탑, 박공이 정면도와 일치한다(`check_front.png`, 가로 16.58, 세로 15.87 px/m).
 - **걷기 점검 3경로:** 보이는 메시와 UCX 충돌 모두 문제 0이다.
@@ -240,12 +240,12 @@
 3. 세계 좌표 변환은 지적원도·S-Map 과 맞춘 뒤 정한다.
 
 ## 파일
-- 빌더: `scripts/keijo1938/build_gyeonggi.py`(+ 디테일 `gyeonggi_details.py`, v2 백업 `out/keijo1938/gyeonggi/build_gyeonggi_v2_pxgrid.py.bak`) → `out/keijo1938/gyeonggi/gyeonggi.sculta`, `gyeonggi.glb`, `gyeonggi_collision.glb`, `gyeonggi_doors.json`
-- 날개(v3.9): `scripts/keijo1938/gyeonggi_wing.py`(gyeonggi_details 가 불러 씀). 판독값·보정식 전체는 `WING_READINGS.md`.
-- 점검: `scripts/keijo1938/check_gyeonggi.py`(겹침·단면·걷기·문짝·벽 두께·UCX), `check_gyeonggi_blend.py`(피벗)
-- Blender: `scripts/keijo1938/blend_gyeonggi.py [-- --render]` → `gyeonggi.blend`(컬렉션별), `blend_*.png`
+- 빌더: `scripts/build_gyeonggi.py`(+ 디테일 `gyeonggi_details.py`, v2 백업 `out/build_gyeonggi_v2_pxgrid.py.bak`) → `out/gyeonggi.sculta`, `gyeonggi.glb`, `gyeonggi_collision.glb`, `gyeonggi_doors.json`
+- 날개(v3.9): `scripts/gyeonggi_wing.py`(gyeonggi_details 가 불러 씀). 판독값·보정식 전체는 `WING_READINGS.md`.
+- 점검: `scripts/check_gyeonggi.py`(겹침·단면·걷기·문짝·벽 두께·UCX), `check_gyeonggi_blend.py`(피벗)
+- Blender: `scripts/blend_gyeonggi.py [-- --render]` → `gyeonggi.blend`(컬렉션별), `blend_*.png`
 - UE(나중에): `ue/import_keijo_gyeonggi.py` 와 `ue/place_keijo_gyeonggi.py` 는 블록아웃 v1 기준이라 새 구조에 맞게 고쳐야 한다. Nanite 는 꺼야 한다(켜면 폴백 메시에서 창이 사라짐). 뷰포트 캡처 도구는 `ue/capture_viewport_keijo.py` 다.
-- 블록아웃 v1 빌더 백업: `out/keijo1938/gyeonggi/build_gyeonggi_blockout_v1.py.bak`
+- 블록아웃 v1 빌더 백업: `out/build_gyeonggi_blockout_v1.py.bak`
 
 ## 재보정 판독 (2026-12-10, v3 빌더에 반영됨)
 - 평면(0000047421)은 축마다 축척이 다르다: X 척 = (px − 747.5)/4.393, Y 척 = (858.75 − py)/4.306 (1층).
@@ -259,11 +259,11 @@
 - 현관정면상세(47425, 1:20, ≈110.5 px/m, 지면 y ≈ 1797): 탑 폭 ≈ ±3.2 m, 탑 꼭대기 ≈ 210켜(14.4 m), 정문 개구 폭 ≈ 3.6 m.
 - 정면도(47434, 1:100)는 가로 ≈ 16.8 px/m, 세로 ≈ 14.9 px/m(비등방). 지면 y ≈ 621. 몸체 한 칸: 창대 띠 y 598–600,
   1층 창 563–598(쐐기돌 550–560), 2층 창 490–528(평아치 488, 까치발 창대 525–533), 프리즈 까치발 478–487, 처마 465–470.
-- 판독 도구: scripts/keijo1938/dwg_grid.py(원본 px 격자 확대), plan_openings.py(외벽 개구 자동 검출, 미완).
+- 판독 도구: scripts/dwg_grid.py(원본 px 격자 확대), plan_openings.py(외벽 개구 자동 검출, 미완).
 
 ## v3.2 고증 보정 및 실내 상세 반영 (2026-12-11)
 - **원도면 전수 재판독 및 근거 체계**:
-  - 국가기록원 원도면 29장(`47421`–`49310`)과 서울역사박물관 사진 7장을 전수 재판독하여 `out/keijo1938/gyeonggi/gemini/reading/<id>.md` 및 `GAPS.md`에 기록함.
+  - 국가기록원 원도면 29장(`47421`–`49310`)과 서울역사박물관 사진 7장을 전수 재판독하여 `out/gemini/reading/<id>.md` 및 `GAPS.md`에 기록함.
   - 도면 충돌 원칙: 1:20 상세도 > 1:100 입면도, 1938년 이전 시공 사진 > 1909년 원설계(해당 시).
 - **주요 변경 내역(확정 `__SRC` 위주)**:
   1. **중앙 탑·부속 장식 (`47425`, `47438`, `47434`, `1920/1930` 사진)**:
@@ -357,7 +357,7 @@
   - 지붕: 47430(1:20)은 瓦棒(금속 띠) 지붕(간격 ≈0.45)으로, 47434(1:100)는 슬레이트 표현 — 질감 단계 전에 결정 필요.
   - 배면 띠 높이(47430 裏側 +0.03 기울기 보정 후 앞과 같음), 정면 1층 창 R1 밑 ≈1.82(47427·47430) 재확인, 탑 기둥 P1(도면 3.12 vs 3.227).
   - 이전 목록: E 블록 폭·깊이, 통로 ㄷ자 계단, 창살 나눔, 지붕틀, 통로벽 연도.
-- **백업:** `out/keijo1938/gyeonggi/backup_v3.6a/`. `backup_v3.5/` 의 두 스크립트는 복사 실수로 v3.6a 판에 덮어써졌다(README_백업주의.txt).
+- **백업:** `out/backup_v3.6a/`. `backup_v3.5/` 의 두 스크립트는 복사 실수로 v3.6a 판에 덮어써졌다(README_백업주의.txt).
 
 ## v3.6c–g (2026-12-14) — 처마·띠·창 둘레 정밀화, 검수(asset-qa) 정리 [진행 중]
 - **도면 대조 수정(v3.6c–f, 빌드·검사 통과):** 처마 돌림띠·프리즈·콘솔·이빨 재측정, 배면 띠, 날개 붙임기둥·돌출부, 띠 세부, 창틀 깊이, 오목 판·창 밑 판, 평홍예 면 맞춤, 탑 굴뚝, R1/R2 0.91·창대, BS1 판.
@@ -682,12 +682,12 @@
 **기록**
 - 빌드: strict 55–62 s(v3.8 41 s; 이음 홈·차양문·실내 장식이 늘어남). 문 71, 창 136, UCX 443.
 - 백업:
-  - v3.8 은 `out/keijo1938/gyeonggi/backup_v3.8/` 에 있다.
+  - v3.8 은 `out/backup_v3.8/` 에 있다.
   - **실수:** v3.8 작업 전에 v3.7 스크립트를 `backup_v3.6g/` 에도 복사해서, 그 폴더의 v3.6g 스크립트를 덮어썼다. `gyeonggi_v3.6g.blend` 는 그대로다.
 
 ## v3.10 (2026-12-18) 부분별 도면 검증 — 3부 몸체(탑·날개를 뺀 나머지) [진행 중]
 - 사용자 요청: "윙 완성한 뒤에 타워랑 윙 제외한 나머지 부분도 동일한 기준 적용해서 완성해줘."
-- 백업: v3.9 스크립트는 `out/keijo1938/gyeonggi/backup_v3.9/` 에 있다.
+- 백업: v3.9 스크립트는 `out/backup_v3.9/` 에 있다.
 
 **1. 몸체 정면 칸(47430 表側 1:20 다시 판독 + 앞벽 斷面 + 47434 1:100 + 1910년대 정면 사진 서27650)**
 - 판독 방법:
@@ -1061,7 +1061,7 @@
 
 ## v3.15–v3.16 (2026-12-20) — 중앙 현관 양옆 둥근 지붕창 뒤 지붕 · 배면 중앙 작은 굴뚝 (keijo-model 하네스 첫 적용)
 사용자 지적: 「중앙 현관 양옆 패디먼트 뒤에 벽돌이랑 지붕이 이어지는 부분이 어색」, 「배면 중앙 현관 굴뚝 수정」, 「굴뚝은 다른 곳에서 많이 쓰여서 돌려쓸 수 있을 것」.
-판독 · 결정 표: `out/keijo1938/harness/current/readings.md`(하네스 작업 폴더).
+판독 · 결정 표: `out/harness/current/readings.md`(하네스 작업 폴더).
 
 **1. 둥근 지붕창 몸(v3.15)**
 - 옛 모형: 얼굴 판 뒤에 벽돌 상자(Y 0.12–2.10)가 있어, 지붕 위로 네모 덩이가 솟았다.
@@ -1102,14 +1102,14 @@
 - 남은 차이: X 자리는 도면마다 다르다. 47421 평면 2.67(채택, 밑 연도와 한 줄), 47427 背面 중심 2.83(모형이 2 px 오른쪽), 47432 2.25.
 
 **QA**
-- `tools/keijo_harness/pipe.sh` h2 · h3: build rc 0, check ok.
+- `harness/pipe.sh` h2 · h3: build rc 0, check ok.
 - 겹침(eps 1 mm, 상한 없음): EXT_bands 2 삼각형 쌍만 남았다(허용 목록).
 - 미리보기와 겹쳐 보기(rdormer · rear_centre)를 직접 봤다. 굴뚝 덮개 위 끝과 띠가 47427 선 376.8 / 383 에 맞는다.
 - 남은 차이(작음): 지붕창 바깥 끝 모서리 밑에 벽돌 몇 mm 가 보인다(홈통 X 끝 5.96 과 되돌림 사이).
 - 질감 · 꽃줄 다시 입히기, 내보내기 · UE 는 하지 않았다.
 
 ## v3.17 (2026-12-21) — 중앙 계단 아래 계단 복구 · 남은 차이 정리
-사용자 지시: 「남은 차이점들 다 해결하고, 중앙현관 양 옆 계단이 없어졌어. 확인해줘.」 판독 · 결정 표: `out/keijo1938/harness/current/readings.md`.
+사용자 지시: 「남은 차이점들 다 해결하고, 중앙현관 양 옆 계단이 없어졌어. 확인해줘.」 판독 · 결정 표: `out/harness/current/readings.md`.
 
 **1. 중앙 계단 아래 계단 복구(버그)**
 - 원인: v3.13 에서 `build_gyeonggi.py` 중앙 계단 줄 끝에 단 주석이 같은 줄의 `STAIRS += st; RAMPS.append(rp)` 를 삼켰다.
@@ -1146,4 +1146,13 @@
 - 질감 → 꽃줄 → `export_ue_gyeonggi.py`(FBX 00:03).
 - 열린 에디터(PID 26416, 이 작업이 띄운 것 아님)는 닫지 않았다. 대신 가져오기 버전을 `Saved/import_keijo_gyeonggi.json` = v4 로 하고, 명령줄 커맨드렛으로 `/Game/OpenWorldSeoul/Keijo1938/Gyeonggi/v4` 에 새로 가져왔다(0 error, 49 s). v3 에셋은 그대로 둔다.
 - `ue/place_keijo_gyeonggi.py v4`: 75 액터 메시를 교체했다. 추가 0 · 삭제 0 · 이동 0 cm · bad 0.
-- 캡처: `out/keijo1938/gyeonggi/ue_v4_{rch,rd,stair}.png`. 재질은 정상(체커 없음).
+- 캡처: `out/ue_v4_{rch,rd,stair}.png`. 재질은 정상(체커 없음).
+
+## 2026-12-21 — 폴더 분리(형상 변경 없음)
+- 프로젝트 이름 OpenWorldSeoul → Keijo1938. 이 건물의 작업 파일을 메인 레포 밖 `Keijo1938-buildings/30_경기도청/` 로 옮겼고, 이 폴더가 곧 레포 `keijo1938-gyeonggi-docheong` 이다(옛 사본 도구 `publish_gyeonggi.py` 는 없앰).
+  - `scripts/keijo1938/*gyeonggi*` → `scripts/`, `tools/keijo_harness/` → `harness/`, `ue/*` → `ue/`, 노트 → `notes/`, `out/keijo1938/gyeonggi/` → `out/`.
+  - 사료(도면 · 사진)와 공용 질감은 메인 레포에 남는다: `$KEIJO1938_ROOT/data/buildings/30_경기도청/`, `$KEIJO1938_ROOT/out/textures/` (기본: 옆 폴더 `../../Keijo1938`).
+  - 개인 경로는 환경 변수로: `SCULTA_NODE_HOME`(WSL 안 Node 접두), `UE_PROJECT_DIR`, `BLENDER`. 건물 전용 `.venv`(requirements.txt).
+- 모델링 등급: **1급**(내외부 재현 — 사진 + 도면). 메인 `docs/MODELING_PRINCIPLES.md` 0번.
+- 확인: `harness/pipe.sh mig` → build rc 0(문 71 · 창 136 · UCX 458), check ok, blend 저장, ZF_GATE OK. `out/gyeonggi.sculta` SHA1 이 v3.17 과 같다(bf25bc6c…).
+  미리보기(정면 비스듬히)와 `rear_centre` 도면 겹침을 직접 봤다 — 옮기기 전과 같다.

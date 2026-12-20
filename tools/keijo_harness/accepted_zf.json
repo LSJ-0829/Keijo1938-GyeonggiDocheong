@@ -1,0 +1,5 @@
+{
+  "EXT_bands": 2,
+  "DET_Entrance_Festoon": 500,
+  "_note": "허용한 겹침(물체 쌍 → 최대 삼각형 쌍 수). EXT_bands 2 = 0.4.7 float32 바늘 삼각형(벽 속, v3.14). DET_Entrance_Festoon = 사용자 꽃줄 에셋 자체 겹침(494, 고치지 않음). 새 항목은 사용자에게 보고하고 이유를 MODEL_NOTES 에 쓴 뒤에만 더한다."
+}

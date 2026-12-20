@@ -1,7 +1,7 @@
 """경기도청 렌더 단계 재질 = Blender 5.2 'Online Essentials' 재질(Blender Foundation, CC0)로 바꿔 끼우기.
 
 - 내려받은 곳: https://cdn.extensions.blender.org/asset-libraries/essentials/ (Blender 의 bpy.types.AssetLibrary.online_assets_url())
-  → data/blender_essentials/materials/*.blend (색인 _v1/assets-00000.json 의 SHA256 과 대조함).
+  → assets/blender_essentials/materials/*.blend (색인 _v1/assets-00000.json 의 SHA256 과 대조함).
 - Essentials 재질은 절차형(노드) 재질이라 UE 로는 그대로 못 간다. 그래서 **렌더(.blend · Cycles) 단계에만** 쓴다.
   UE 는 out/textures 의 PBR 이미지(BC/ORM/N, 이음매 없는 타일)를 쓴다(ue/import_keijo_gyeonggi.py).
 - 좌표: blend_gyeonggi.py 의 상자 투영 UV(1 UV = 1 m)를 Vector 입력으로 넣는다 → 객체가 달라도 무늬가 이어진다.
@@ -17,7 +17,7 @@ import os
 
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
 ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
-ESS = os.path.join(ROOT, "data", "blender_essentials", "materials")
+ESS = os.path.join(BLD, "assets", "blender_essentials", "materials")   # 레포에 포함(CC0) — assets/blender_essentials/README.md
 Z0 = -0.20
 ZLIFT = 100.0
 

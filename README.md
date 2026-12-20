@@ -10,10 +10,27 @@
 | ![탑 · 정문](renders/tower.png) | ![배면](renders/rear.png) |
 | ![통로](renders/passage.png) | ![중앙 계단실](renders/stair_bs1.png) |
 
+## 클론하고 바로 렌더
+
+[Blender 5.2](https://www.blender.org/download/) 만 있으면 됩니다(Python 패키지 · Sculta · 사료 필요 없음).
+
+```bash
+git clone https://github.com/LSJ-0829/keijo1938-gyeonggi-docheong.git
+cd keijo1938-gyeonggi-docheong
+blender -b -P render.py -- --preview --only front   # 빠른 확인(절반 해상도) → out/render/prev_front.png
+blender -b -P render.py                              # 최종 렌더 전부(1920×1080) → out/render/final_<보기>.png
+```
+
+- 보기: `front` `front_flat` `aerial` `tower` `rear` `passage` `stair_bs1` 등(`scripts/render_gyeonggi.py` 의 SHOTS). GPU(OptiX · CUDA)가 없으면 CPU 로 그립니다.
+- `render.py` 는 `assets/model/` 의 완성 모델(v3.17 GLB) → `.blend` → 정문 꽃줄 장식(코드로 생성) → Blender Essentials 재질(`assets/blender_essentials/`, CC0) · 물리 하늘 · Cycles 순서로 돌립니다. 처음부터 다시: `-- --rebuild`.
+- Windows 에서 `blender` 가 PATH 에 없으면 `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b -P render.py`.
+
 ## 무엇이 들어 있나
 
 | 경로 | 내용 |
 |---|---|
+| `render.py` | 클론 후 바로 렌더(위 참고) |
+| `assets/` | 완성 모델 GLB(v3.17) · Blender Essentials 재질(CC0, SHA256 표) |
 | `scripts/build_gyeonggi.py` | 본관 빌더. 도면 판독값(척 격자 · px 보정) → Sculta 스크립트 → `out/gyeonggi.glb` (+ 충돌 GLB, 문 목록) |
 | `scripts/gyeonggi_details.py` · `gyeonggi_wing.py` | 탑 · 정문 · 양옆 방 · 지붕창 · 굴뚝 · 날개 · 띠 · 창 머리 등 1:20 상세 부재 |
 | `scripts/check_gyeonggi.py` | 형상 점검(문 · 통로 · 걸음 경로) |
@@ -27,7 +44,7 @@
 | `notes/MODEL_NOTES.md` | 판본별 판독 근거(도면 · px · 값) · 결정 · QA 기록 |
 | `notes/BRICK_COURSES.md` · `notes/WING_READINGS.md` | 벽돌 켜 치수, 날개 판독표 |
 
-## 실행
+## 형상 고치기(다시 빌드)
 
 필요: Python 3.13(`py -3.13 -m venv .venv` → `.venv/Scripts/pip install -r requirements.txt`), [Sculta](https://www.npmjs.com/package/sculta-3d)(WSL 의 Node 에 전역 설치), Blender 5.2, (UE) Unreal Engine 5.8.
 

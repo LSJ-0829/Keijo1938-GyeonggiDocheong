@@ -15,3 +15,7 @@ out/
 *.jpeg
 *.png
 !renders/*.png
+
+# 레포에 넣는 렌더 재료(클론 후 바로 렌더): 완성 모델 · Blender Essentials 재질(CC0)
+!assets/model/*.glb
+!assets/blender_essentials/materials/*.blend

@@ -3,7 +3,7 @@
 .venv/Scripts/python -I harness/gate.py check        사람이 보는 점검표(통과 여부)
 .venv/Scripts/python -I harness/gate.py zf <json>    겹침 결과를 허용 목록(accepted_zf.json)과 대조해 state 에 기록
 .venv/Scripts/python -I harness/gate.py waive "<이유>"  이번 작업에서 관문을 건너뜀(사용자가 그렇게 말한 경우만)
-훅: UserPromptSubmit 훅(prompt_hook.py)이 요청 때 원본 시각을 src_snapshot.json 에 남기고, Stop 훅이 --hook stop 으로 부른다.
+훅(OpenCode · Hermes 플러그인만, Claude Code 에는 걸지 않음): prompt_hook.py 가 요청 때 원본 시각을 src_snapshot.json 에 남기고, 끝날 때 --hook stop 으로 부른다.
     그 뒤 모델링 원본(scripts/*.py)을 고쳤는데 증거가 모자라면 한 번 막고(decision block) 빠진 단계를 알려 준다. stop_hook_active 면 다시 막지 않는다.
 
 검사 항목(원본을 고친 시각 이후여야 함)

@@ -11,10 +11,9 @@ except ImportError:
     bpy = None
 
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 OUT = os.path.join(BLD, "out")
 CMP = os.environ.get("CMP_DIR") or os.path.join(OUT, "cmp")
-DWG = os.path.join(ROOT, "data", "buildings", "30_경기도청", "drawings_nara")
+DWG = os.path.join(BLD, "data", "drawings_nara")
 
 # 이름: (도면 파일 일부, 크롭 x0 y0 x1 y1, 보는 쪽 'front'(-Y 에서) | 'rear'(+Y 에서), px→X 함수 계수 (cx, kx), px→Z (gy, kz))
 # front: X = (px - cx)/kx ; rear(도면 오른쪽 = -X): X = -(px - cx)/kx ; Z = (gy - py)/kz

@@ -1,0 +1,21 @@
+{
+ "key": "30_경기도청",
+ "name": "경기도청",
+ "repo": "Keijo1938-GyeonggiDocheong",
+ "regenerate": {
+  "assets/textures/brick/keijo1909_english": "python -I scripts/textures/brick_bonds.py --bond english",
+  "assets/textures/materials/granite_setts": "python -I scripts/textures/material_textures.py --preset granite_setts",
+  "assets/textures/materials/granite_steps": "python -I scripts/textures/material_textures.py --preset granite_steps",
+  "assets/textures/materials/paint_iron_black": "python -I scripts/textures/material_textures.py --preset paint_iron_black",
+  "assets/textures/materials/paint_vent_dark": "python -I scripts/textures/material_textures.py --preset paint_vent_dark",
+  "assets/textures/materials/paint_window_white": "python -I scripts/textures/material_textures.py --preset paint_window_white",
+  "assets/textures/materials/plaster_lime": "python -I scripts/textures/material_textures.py --preset plaster_lime",
+  "assets/textures/materials/plaster_stucco": "python -I scripts/textures/material_textures.py --preset plaster_stucco",
+  "assets/textures/materials/slate_jp": "python -I scripts/textures/material_textures.py --preset slate_jp",
+  "assets/textures/materials/stone_dressed": "python -I scripts/textures/material_textures.py --preset stone_dressed",
+  "assets/textures/materials/wood_door_varnish": "python -I scripts/textures/material_textures.py --preset wood_door_varnish",
+  "assets/textures/materials/wood_frame_varnish": "python -I scripts/textures/material_textures.py --preset wood_frame_varnish",
+  "assets/textures/materials/wood_stair_oak": "python -I scripts/textures/material_textures.py --preset wood_stair_oak",
+  "assets/textures/materials/zinc_sheet": "python -I scripts/textures/material_textures.py --preset zinc_sheet"
+ }
+}

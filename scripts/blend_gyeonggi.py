@@ -1,4 +1,4 @@
-"""경기도청 GLB(+충돌 GLB) → 건물만 담은 .blend (Blender 헤드리스). 모델링 원칙: Keijo1938/docs/MODELING_PRINCIPLES.md
+"""경기도청 GLB(+충돌 GLB) → 건물만 담은 .blend (Blender 헤드리스). 모델링 원칙: docs/MODELING_PRINCIPLES.md
 
 "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P scripts/blend_gyeonggi.py [-- --render]
 결과: out/gyeonggi.blend  (단위 m, 원점 = 정면 중앙 지면, 정면 = -Y)

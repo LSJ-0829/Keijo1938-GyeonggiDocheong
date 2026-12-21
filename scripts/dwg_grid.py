@@ -3,8 +3,7 @@ python -I scripts/dwg_grid.py <도면 jpg 이름 일부> x0 y0 x1 y1 배율 격�
 import sys, glob, os
 from PIL import Image, ImageDraw
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")
-D = os.path.join(ROOT, "data", "buildings", "30_경기도청", "drawings_nara")
+D = os.path.join(BLD, "data", "drawings_nara")
 f = [p for p in glob.glob(os.path.join(D, "*.jpg")) if sys.argv[1] in os.path.basename(p)][0]
 x0, y0, x1, y1, k, g = map(int, sys.argv[2:8])
 im = Image.open(f).convert("RGB").crop((x0, y0, x1, y1)).resize(((x1 - x0) * k, (y1 - y0) * k), Image.LANCZOS)

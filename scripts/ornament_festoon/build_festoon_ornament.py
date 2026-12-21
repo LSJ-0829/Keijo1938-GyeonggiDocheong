@@ -25,7 +25,6 @@ import bmesh
 from mathutils import Vector, Matrix
 
 BLD = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 건물 폴더(이 레포)
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 OUT_DIR = os.path.join(BLD, "out", "ornament_festoon")
 COLLECTION_NAME = "Entrance_Festoon_Ornament"
 OBJECT_NAME = "DET_Entrance_Festoon"

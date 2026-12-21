@@ -7,8 +7,7 @@ import os, sys, glob
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")
-D = os.path.join(ROOT, 'data', 'buildings', '30_경기도청', 'drawings_nara') + os.sep
+D = os.path.join(BLD, "data", "drawings_nara") + os.sep
 C = 0.0697
 KH = 108.24
 y0x = lambda x: 1719.12 - (x - 262.5) * 0.002717

@@ -1,6 +1,6 @@
 # 경기도청(구 내부 청사) 1910 — 생성 코드
 
-경성 1938 재현 작업 **Keijo1938**([자료조사 아카이브](https://lsj-0829.github.io/keijo1938-archive/))의 완성 건물입니다. 모델링 등급 **1급**(내외부 재현 — 사진과 도면이 모두 있음).
+경성 1938 재현 작업 **Keijo1938**([자료조사 아카이브](https://lsj-0829.github.io/Keijo1938-Archive/))의 완성 건물입니다. 모델링 등급 **1급**(내외부 재현 — 사진과 도면이 모두 있음).
 국가기록원 「내부청사신축공사설계도」(1909–10)를 읽어 본관을 코드로 만듭니다. 기준 시점은 **1910년 준공 당시**이고, 1938년까지의 개조는 넣지 않았습니다.
 도면이 있는 내부(방, 복도, 계단 4곳, 문, 굴뚝몸, 2층 바닥)까지 재현했고, UE 5.8 레벨에 놓아 걸어 다닐 수 있습니다(문짝 71, 볼록 충돌 458).
 
@@ -15,8 +15,8 @@
 [Blender 5.2](https://www.blender.org/download/) 만 있으면 됩니다(Python 패키지 · Sculta · 사료 필요 없음).
 
 ```bash
-git clone https://github.com/LSJ-0829/keijo1938-gyeonggi-docheong.git
-cd keijo1938-gyeonggi-docheong
+git clone https://github.com/LSJ-0829/Keijo1938-GyeonggiDocheong.git
+cd Keijo1938-GyeonggiDocheong
 blender -b -P render.py -- --preview --only front   # 빠른 확인(절반 해상도) → out/render/prev_front.png
 blender -b -P render.py                              # 최종 렌더 전부(1920×1080) → out/render/final_<보기>.png
 ```
@@ -58,11 +58,13 @@ blender -b --disable-autoexec out/gyeonggi.blend -P scripts/render_gyeonggi.py -
 
 한 번에(빌드 · 점검 · blend · 겹침 검사): `bash harness/pipe.sh <태그>` (`BLENDER=<blender 경로>`).
 
-사료(도면 · 사진)와 공용 질감은 이 레포가 아니라 Keijo1938 메인 작업 폴더에 있습니다. 스크립트는 그 위치를 환경 변수 `KEIJO1938_ROOT` 로 찾고, 없으면 이 폴더의 두 단계 위 옆 폴더 `Keijo1938` 을 씁니다(`<작업 폴더>/Keijo1938` · `<작업 폴더>/Keijo1938-buildings/30_경기도청`).
+이 폴더만으로 돌아갑니다. 다른 레포를 읽지 않습니다. 진행 기록은 `progress.json`(추가: `python progress.py "<한 줄>"`)에 있고 자료조사 아카이브에 게시됩니다.
+
+완성 뒤 git 에 없는 작업 자료(사료 · 질감 · 결과물)는 `Keijo1938-GyeonggiDocheong_local.tar.xz` 하나로 묶어 로컬에 둡니다. 다시 작업할 때는 이 폴더에서 `tar -xf Keijo1938-GyeonggiDocheong_local.tar.xz` 로 풀고 `.venv` 를 새로 만듭니다.
 
 이 레포에 **넣지 않은 것**
-- 국가기록원 도면 이미지와 그것을 따라 그린 벡터: 이용 조건을 확인하지 못해 공개하지 않습니다. 아래 원문 뷰어에서 보고, `$KEIJO1938_ROOT/data/buildings/30_경기도청/drawings_nara/` 에 두면 `compare_gyeonggi.py` · `dwg.py` 가 씁니다.
-- 질감 이미지(`$KEIJO1938_ROOT/out/textures`, 컬러 사진에서 만든 PBR 타일)와 Blender Essentials 재질(CC0, Blender 의 온라인 에셋 라이브러리에서 받음). 없으면 질감 없이 렌더됩니다.
+- 국가기록원 도면 이미지와 그것을 따라 그린 벡터: 이용 조건을 확인하지 못해 공개하지 않습니다. 아래 원문 뷰어에서 보고, `data/drawings_nara/` 에 두면 `compare_gyeonggi.py` · `dwg.py` 가 씁니다.
+- 질감 이미지(`assets/textures`, 컬러 사진에서 만든 PBR 타일)와 Blender Essentials 재질(CC0, Blender 의 온라인 에셋 라이브러리에서 받음). 없으면 질감 없이 렌더됩니다.
 - 정문 꽃줄 장식 에셋(`out/ornament_festoon/*.blend`). 없으면 장식 없이 진행됩니다.
 
 ## 근거 도면 (국가기록원 일제시기 건축도면)

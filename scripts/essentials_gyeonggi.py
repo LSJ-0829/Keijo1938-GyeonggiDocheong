@@ -3,20 +3,19 @@
 - 내려받은 곳: https://cdn.extensions.blender.org/asset-libraries/essentials/ (Blender 의 bpy.types.AssetLibrary.online_assets_url())
   → assets/blender_essentials/materials/*.blend (색인 _v1/assets-00000.json 의 SHA256 과 대조함).
 - Essentials 재질은 절차형(노드) 재질이라 UE 로는 그대로 못 간다. 그래서 **렌더(.blend · Cycles) 단계에만** 쓴다.
-  UE 는 out/textures 의 PBR 이미지(BC/ORM/N, 이음매 없는 타일)를 쓴다(ue/import_keijo_gyeonggi.py).
+  UE 는 assets/textures 의 PBR 이미지(BC/ORM/N, 이음매 없는 타일)를 쓴다(ue/import_keijo_gyeonggi.py).
 - 좌표: blend_gyeonggi.py 의 상자 투영 UV(1 UV = 1 m)를 Vector 입력으로 넣는다 → 객체가 달라도 무늬가 이어진다.
   Essentials 그룹은 입력 좌표 길이가 0.5 이하이면 객체 좌표로 바꿔 버리므로(Bricks: Math.030/032 GREATER_THAN 0.5),
   Z 에 100 을 더해 늘 0.5 를 넘게 한다(무늬는 X·Y 만 쓰므로 모양은 같다).
 - 벽돌: 'Bricks - Regular' 그룹은 한 켜 걸러 길이 2 배(Stretch Factor 2) · ¼ 어긋남(Regular Offset 0.25) = 영국식 쌓기.
-  치수는 BRICK_COURSES.md · out/textures/brick/keijo1909_english/meta.json: 켜 0.0697, 마구리 피치 0.11805(길이 피치 0.2361), 줄눈 0.0091.
+  치수는 BRICK_COURSES.md · assets/textures/brick/keijo1909_english/meta.json: 켜 0.0697, 마구리 피치 0.11805(길이 피치 0.2361), 줄눈 0.0091.
   켜 맞춤: 47425 켜 자 0 켜 = 모델 Z −0.20 → Vector Y = v − Z0.
-- 색: 컬러 사진으로 맞춘 기존 질감(out/textures/*/..._BC.png)의 선형 평균색에서 출발해, 견본 비교(기존 | Essentials 나란히)로
+- 색: 컬러 사진으로 맞춘 기존 질감(assets/textures/*/..._BC.png)의 선형 평균색에서 출발해, 견본 비교(기존 | Essentials 나란히)로
   벽돌 편차 · 나무 결 대비(Wood Contrast −1.0, Scale 2.5)를 맞췄다(재질 판정은 그대로, 무늬만 Essentials).
 """
 import os
 
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 ESS = os.path.join(BLD, "assets", "blender_essentials", "materials")   # 레포에 포함(CC0) — assets/blender_essentials/README.md
 Z0 = -0.20
 ZLIFT = 100.0

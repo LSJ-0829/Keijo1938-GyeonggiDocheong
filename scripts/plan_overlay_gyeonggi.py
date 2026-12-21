@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_gyeonggi as B
 
-D = os.path.join(B.ROOT, "data", "buildings", "30_경기도청")
+D = os.path.join(B.BLD, "data")
 src = [p for p in glob.glob(os.path.join(D, "**", "*.jpg"), recursive=True) if "47421" in os.path.basename(p)][0]
 img0 = Image.open(src).convert("RGB")
 sc = trimesh.load(os.path.join(B.OUT, "gyeonggi.glb"))

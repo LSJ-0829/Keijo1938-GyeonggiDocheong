@@ -15,7 +15,6 @@
 import os, subprocess, sys, json
 
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 OUT = os.path.join(BLD, "out")
 NODE = os.environ.get("SCULTA_NODE_HOME", "/usr/local")   # sculta-3d 를 전역 설치한 Node 의 접두(WSL 안 경로; nvm 이면 ~/.nvm/versions/node/vXX)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

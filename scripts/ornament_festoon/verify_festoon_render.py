@@ -19,10 +19,9 @@ import bpy
 from mathutils import Vector
 
 BLD = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # 건물 폴더(이 레포)
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 OUT_DIR = os.path.join(BLD, "out", "ornament_festoon")
 DWG_47425 = os.path.join(
-    ROOT, "data", "buildings", "30_경기도청", "drawings_nara",
+    BLD, "data", "drawings_nara",
     "1909_0000047425_내부청사신축공사설계도_현관정면상세_7.jpg",
 )
 sys.path.insert(0, os.path.join(BLD, "scripts"))

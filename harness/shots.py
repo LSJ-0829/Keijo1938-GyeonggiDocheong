@@ -13,7 +13,6 @@ import sys
 from PIL import Image
 
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 CUR = os.path.join(BLD, "out", "harness", "current")
 OUT = os.path.join(BLD, "out")
 BL = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"

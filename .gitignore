@@ -6,6 +6,13 @@ __pycache__/
 # 결과물(빌드 · 렌더 · 점검 이미지 · 하네스 기록) — 다시 만들 수 있다
 out/
 
+# 로컬에만 두는 것: 사료(도면 · 사진) · 문서 사본 · 질감 · 압축본
+/data/
+/docs/
+/assets/textures/
+/scripts/textures/
+*.tar.xz
+
 # 큰 바이너리 · 공개하지 않는 것(국가기록원 도면 이미지)
 *.blend
 *.blend1

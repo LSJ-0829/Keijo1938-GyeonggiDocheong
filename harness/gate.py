@@ -23,7 +23,6 @@ sys.stdout.reconfigure(encoding='utf-8')
 import time
 
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 HERE = os.path.dirname(os.path.abspath(__file__))
 CUR = os.path.join(BLD, "out", "harness", "current")
 ST = os.path.join(CUR, "state.json")
@@ -156,6 +155,8 @@ def check(tp=None, quiet=False):
         cm = any("sheet_cmp" in r or "_ovl" in r or "_sbs" in r for r in reads)
         res.append(("L 직접 봄", qa and cm, f"수정 뒤 Read: 미리보기 {qa} · 대조 {cm}"))
     res.append(("N 기록", mt(NOTES) > src, f"MODEL_NOTES 새것={mt(NOTES) > src}"))
+    pg = mt(os.path.join(BLD, "progress.json"))
+    res.append(("A 아카이브", pg > src, f"progress.json 새것={pg > src} (progress.py 로 한 줄 → 메인 site/publish.py)"))
     allok = all(r[1] for r in res)
     if allok:
         put(passed_at=time.time())

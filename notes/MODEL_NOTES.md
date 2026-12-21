@@ -1156,3 +1156,9 @@
 - 모델링 등급: **1급**(내외부 재현 — 사진 + 도면). 메인 `docs/MODELING_PRINCIPLES.md` 0번.
 - 확인: `harness/pipe.sh mig` → build rc 0(문 71 · 창 136 · UCX 458), check ok, blend 저장, ZF_GATE OK. `out/gyeonggi.sculta` SHA1 이 v3.17 과 같다(bf25bc6c…).
   미리보기(정면 비스듬히)와 `rear_centre` 도면 겹침을 직접 봤다 — 옮기기 전과 같다.
+
+## 2026-12-22 — 메인 레포와 완전 독립(형상 변경 없음)
+- 스크립트의 메인 레포 경로를 없애고 사료 `data/` · 질감 `assets/textures/` · 원칙 문서 `docs/` 를 이 폴더에서 읽는다.
+- 확인: 메인이 없는 위치로 복사해 다시 빌드한 `gyeonggi.glb` 가 v3.17 과 SHA-256 까지 같고 `check_gyeonggi.py` ok.
+- 질감 14종은 `scripts/textures/` 로 다시 만들면 픽셀까지 같다. `keijo1909_arch` · `keijo1909_mortar` 는 예전 생성 코드로 만든 것이라 재현되지 않아 원본을 압축본에 보관한다.
+- git 에 없는 자료는 `Keijo1938-GyeonggiDocheong_local.tar.xz` 로 묶는다(풀기: `tar -xf`).

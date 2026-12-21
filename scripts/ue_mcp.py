@@ -62,7 +62,7 @@ class UeMcp:
             {
                 "protocolVersion": "2025-11-25",
                 "capabilities": {},
-                "clientInfo": {"name": "openworldseoul", "version": "1.0"},
+                "clientInfo": {"name": "keijo1938", "version": "1.0"},
             },
         )
 

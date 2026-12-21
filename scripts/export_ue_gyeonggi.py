@@ -19,7 +19,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import essentials_gyeonggi as ESS                                    # 아치 벽돌 장 밝기 · 색조(렌더와 같은 값 → manifest)
 
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 OUT = os.path.join(BLD, "out", "ue")
 os.makedirs(OUT, exist_ok=True)
 LEAF = re.compile(r"DOOR_(\d+)_leaf_(\d+)$")
@@ -50,7 +49,7 @@ for m in bpy.data.materials:
     if bc:
         folder = os.path.dirname(bpy.path.abspath(bc.filepath))
         stem = os.path.basename(bc.filepath)[:-len("_BC.png")]
-        info.update(folder=os.path.relpath(folder, ROOT).replace("\\", "/"), stem=stem,
+        info.update(folder=os.path.relpath(folder, BLD).replace("\\", "/"), stem=stem,
                     BC=f"{stem}_BC.png", ORM=f"{stem}_ORM.png", N=f"{stem}_N.png",
                     tint=list(m["tint"]) if "tint" in m else [1.0, 1.0, 1.0])
         for k in ("ORM", "N"):

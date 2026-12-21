@@ -5,7 +5,7 @@
 
 "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b out/gyeonggi.blend -P scripts/apply_textures_gyeonggi.py -- [--bond english] [--strip] [--only M_Brick M_Stone] [--render]
 
-- 질감: 벽돌 = scripts/textures/brick_bonds.py(out/textures/brick/; 아치 · 부채 · 굴뚝 덮개 = --bond arch, 줄눈 없음), 그 밖 = scripts/textures/material_textures.py(out/textures/materials/).
+- 질감: 벽돌 = scripts/textures/brick_bonds.py(assets/textures/brick/; 아치 · 부채 · 굴뚝 덮개 = --bond arch, 줄눈 없음), 그 밖 = scripts/textures/material_textures.py(assets/textures/materials/).
 - UV: blend_gyeonggi.py 의 상자 투영(1 UV = 1 m)을 쓰고 매핑 노드로 meta.json 의 tile_size_m 에 맞춘다.
   지붕 슬레이트 면만 경사 투영으로 UV 를 다시 깐다(U = 처마와 나란히, V = 경사 위쪽 실제 길이) → 켜가 처마와 나란하고 노출 길이가 실제대로.
 - 벽돌 켜 맞춤: 47425 켜 자 0 켜 = 모델 Z −0.20 → 텍스처 아래 줄눈이 Z = −0.20 + k·0.0697 에 온다(BRICK_COURSES.md).
@@ -15,9 +15,8 @@ import bpy, bmesh, os, sys, json, math
 from mathutils import Vector
 
 BLD = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 건물 폴더(이 레포)
-ROOT = os.environ.get("KEIJO1938_ROOT") or os.path.join(os.path.dirname(os.path.dirname(BLD)), "Keijo1938")  # 메인 레포: 사료 data/ · 질감 out/textures
 OUT = os.path.join(BLD, "out")
-TEX = os.path.join(ROOT, "out", "textures")
+TEX = os.path.join(BLD, "assets", "textures")
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 def arg(k, d):
     return argv[argv.index(k) + 1] if k in argv else d

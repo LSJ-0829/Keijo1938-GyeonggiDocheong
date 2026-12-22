@@ -2,7 +2,7 @@
 
 경성 1938 재현 작업 **Keijo1938**([자료조사 아카이브](https://lsj-0829.github.io/Keijo1938-Archive/))의 완성 건물입니다. 모델링 등급 **1급**(내외부 재현 — 사진과 도면이 모두 있음).
 국가기록원 「내부청사신축공사설계도」(1909–10)를 읽어 본관을 코드로 만듭니다. 기준 시점은 **1910년 준공 당시**이고, 1938년까지의 개조는 넣지 않았습니다.
-도면이 있는 내부(방, 복도, 계단 4곳, 문, 굴뚝몸, 2층 바닥)까지 재현했고, UE 5.8 레벨에 놓아 걸어 다닐 수 있습니다(문짝 71, 볼록 충돌 458).
+도면이 있는 내부(방, 복도, 계단 4곳, 문, 굴뚝몸, 2층 바닥)까지 재현했고, UE 5.8 레벨에 놓아 걸어 다닐 수 있습니다(문짝 71, 볼록 충돌 448).
 
 | 정면 | 공중 |
 |---|---|
@@ -22,7 +22,7 @@ blender -b -P render.py                              # 최종 렌더 전부(1920
 ```
 
 - 보기: `front` `front_flat` `aerial` `tower` `rear` `passage` `stair_bs1` 등(`scripts/render_gyeonggi.py` 의 SHOTS). GPU(OptiX · CUDA)가 없으면 CPU 로 그립니다.
-- `render.py` 는 `assets/model/` 의 완성 모델(v3.17 GLB) → `.blend` → 정문 꽃줄 장식(코드로 생성) → Blender Essentials 재질(`assets/blender_essentials/`, CC0) · 물리 하늘 · Cycles 순서로 돌립니다. 처음부터 다시: `-- --rebuild`.
+- `render.py` 는 `assets/model/` 의 완성 모델(v3.18 GLB) → `.blend` → 정문 꽃줄 장식(코드로 생성) → Blender Essentials 재질(`assets/blender_essentials/`, CC0) · 물리 하늘 · Cycles 순서로 돌립니다. 처음부터 다시: `-- --rebuild`.
 - Windows 에서 `blender` 가 PATH 에 없으면 `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b -P render.py`.
 
 ## 무엇이 들어 있나
@@ -30,7 +30,7 @@ blender -b -P render.py                              # 최종 렌더 전부(1920
 | 경로 | 내용 |
 |---|---|
 | `render.py` | 클론 후 바로 렌더(위 참고) |
-| `assets/` | 완성 모델 GLB(v3.17) · Blender Essentials 재질(CC0, SHA256 표) |
+| `assets/` | 완성 모델 GLB(v3.18) · Blender Essentials 재질(CC0, SHA256 표) |
 | `scripts/build_gyeonggi.py` | 본관 빌더. 도면 판독값(척 격자 · px 보정) → Sculta 스크립트 → `out/gyeonggi.glb` (+ 충돌 GLB, 문 목록) |
 | `scripts/gyeonggi_details.py` · `gyeonggi_wing.py` | 탑 · 정문 · 양옆 방 · 지붕창 · 굴뚝 · 날개 · 띠 · 창 머리 등 1:20 상세 부재 |
 | `scripts/check_gyeonggi.py` | 형상 점검(문 · 통로 · 걸음 경로) |
@@ -42,6 +42,7 @@ blender -b -P render.py                              # 최종 렌더 전부(1920
 | `scripts/ornament_festoon/` | 정문 꽃줄 장식 배치 · 생성 · 검증 스크립트 |
 | `harness/` | 모델링 하네스: 도면 숫자 판독 · 빌드 · 상한 없는 겹침 검사 · 미리보기 · 관문(README 참고) |
 | `notes/MODEL_NOTES.md` | 판본별 판독 근거(도면 · px · 값) · 결정 · QA 기록 |
+| `notes/AUDIT.md` | v3.18 원도면 전체 재대조 표(부위 · 도면값 · 모델값 · 판정) |
 | `notes/BRICK_COURSES.md` · `notes/WING_READINGS.md` | 벽돌 켜 치수, 날개 판독표 |
 
 ## 형상 고치기(다시 빌드)

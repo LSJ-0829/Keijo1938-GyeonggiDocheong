@@ -322,14 +322,135 @@ def uk_faces():
 def shc_faces():
     """支拂口 칸막이: (土間 쪽 면 X, 사무실 쪽 면 X, 뒤 끝 Y, 앞 끝 Y) — 土間 방 윤곽(벽 면에 맞춘 값)."""
     d = B.room_rect(B.DOMA, "1F")
-    return d[1], B.room_rect((1134, 1206, 859, 933), "1F")[0], d[3], d[2]
+    return d[1], B.room_rect((1134, 1206, 861, 933), "1F")[0], d[3], d[2]
+
+
+# v3.18 (재점검 2026-12-22) 방 안쪽 나무 마감: 47430 矩計(1:20)에 앞 · 뒤 창, 1 · 2층 모두 그려져 있는데 계단실 창 BS1 말고는 빠져 있었다.
+#   창 둘레틀: 개구 옆 ±.455 → ±.56(폭 .105), 머리 3.93 → 4.045. 창턱 1.789–1.845(±.615, 벽 안면에서 앞창 .10 · 뒷창 .075 → .085), 밑판 ±.553 밑 1.678.
+#   걸레받이: 윗선 1.15 · 5.49(47430 y 917 · 604), 두께 .03. 문 둘레틀(2층 문): 문짝 옆 · 위에서 .145(554 → 565 px), 밑 받침 높이 .27.
+#   높이는 창마다 나무 문지방 윗선(SASH sill)에서 잰다: 창턱 윗면 +.03 · 밑면 −.012, 밑판 밑 −.13(47428 BS1 · 47430 BF1 두 창의 가운데 값).
+#   뺀 곳: 47429 전용 마감 방(大臣室 · 次官室), 1층 계단실 벽(斷面이 없어 걸레받이가 층계를 어떻게 따라가는지 모름), 土間, 층계 밑 給仕控所(RS 창 · 낮은 문).
+JN = dict(cas=0.105, cas_y=0.035, stool=(0.030, -0.012, 0.16, 0.085), apron=(-0.13, 0.098, 0.030), sk_h=0.215, sk_t=0.030, dc=0.08, dc_in=0.02, dc_y=0.030, pl=(0.27, 0.040))
+
+
+def interior_joinery(M, G):
+    import gyeonggi_wing as W
+    L, J, miss = [], JN, []
+    rects = {"1F": [(tuple(r), B.room_rect(r, "1F")) for r in B.ROOMS_1F], "2F": [(tuple(r), B.room_rect(r, "2F")) for r in B.ROOMS_2F]}
+    minister = {(395, 504, 790.3, 857), (507, 600, 790.3, 857)}
+
+    def room(fl, x, y, k):
+        c = [(n, q) for n, q in rects[fl] if q[0] < x < q[1] and q[2] < y < q[3]]
+        return max(c, key=lambda t: t[1][k + 1] - t[1][k]) if c else None
+    # 1) 창
+    protos = {}
+    for ax, u, kind, wc, out, _nm in B.window_records():
+        if kind in ("BS1", "RS"):
+            continue
+        fl = "1F" if B.WTYPE[kind]["z0"] < 4 else "2F"
+        f = wc + out * B.H1
+        p = (u, f - out * 1.2) if ax == "x" else (f - out * 1.2, u)
+        hit = room(fl, *p, 0 if ax == "x" else 2)
+        if not hit or hit[0] in minister:
+            miss += [] if hit else [("창", kind, round(u, 2))]
+            continue
+        q = hit[1]
+        lo, hi = (q[0], q[1]) if ax == "x" else (q[2], q[3])
+        face = (q[2] if out < 0 else q[3]) if ax == "x" else (q[0] if out < 0 else q[1])
+        dep, yw = round(abs(face - f), 3), yaw(ax, out)
+        sx = round(math.cos(math.radians(yw)) if ax == "x" else math.sin(math.radians(yw)))
+        a, b = sorted((sx * (lo - u), sx * (hi - u)))                                # 로컬 x 로 본 방 끝(가까우면 자름)
+        key = (kind, dep, round(max(a, -0.9), 3), round(min(b, 0.9), 3))
+        protos.setdefault(key, []).append((face_pt(ax, u, wc, out), yw))
+    for n, ((kind, dep, a, b), lst) in enumerate(sorted(protos.items())):
+        t, sd = B.WTYPE[kind], W.SASH[kind]
+        zs, y1, hw = sd["sill"][1], sd["yf"][1], t["w"] / 2
+        st, ap = J["stool"], J["apron"]
+        clip = sbox(a - 0.003, 0, b + 0.003, 20)
+        o = lambda g: outline(t["w"], zs + st[0] - 0.002, t["z1"], t["head"], t.get("rise", 0.0), grow=g, n=24)
+        cas = o(J["cas"]).difference(sbox(-hw - 0.006, 0, hw + 0.006, zs + 0.2).union(o(0.006))).intersection(clip)
+        c = lambda v: round(min(max(v, a - 0.003), b + 0.003), 3)
+        parts = [vslab(cas, dep - 0.004, dep + J["cas_y"]),
+                 bx(-hw - 0.002, hw + 0.002, round(y1 - 0.01, 3), dep + 0.02, round(zs + st[1], 3), round(zs + st[0], 3)),
+                 bx(c(-hw - st[2]), c(hw + st[2]), dep - 0.004, dep + st[3], round(zs + st[1], 3), round(zs + st[0], 3)),
+                 bx(c(-hw - ap[1]), c(hw + ap[1]), dep - 0.004, dep + ap[2], round(zs + ap[0], 3), round(zs + st[1] + 0.004, 3))]
+        L.append(f"_wtrim{n} = {union(parts)} | flat() | {M['frame']}")
+        L.append(inst_lines(f"_wtrim{n}", [p for p, _ in lst], [y for _, y in lst], G, f"INT_window_trim_{kind}_{n}"))
+    # 2) 문 둘레틀(벽 양쪽 면) + 3) 걸레받이 자리에서 뺄 문
+    cas, holes = [], {"1F": [], "2F": []}
+    for r in B.door_records():
+        ax, wc, u0, u1, zf, h, kind, fl, _src = r
+        if kind == "gate":
+            continue
+        g = J["dc"] - 0.005 if kind == "in" else 0.22
+        holes[fl].append(sbox(u0 - g, wc - 0.7, u1 + g, wc + 0.7) if ax == "x" else sbox(wc - 0.7, u0 - g, wc + 0.7, u1 + g))
+        if kind != "in":
+            continue
+        for sg in (-1, 1):
+            um = (u0 + u1) / 2
+            hit = room(fl, *((um, wc + sg * 0.45) if ax == "x" else (wc + sg * 0.45, um)), 0 if ax == "x" else 2)
+            if h < 2.0 or (hit and hit[0] in minister):
+                continue
+            q = hit[1] if hit else None
+            face = None if not q else ((q[2] if sg > 0 else q[3]) if ax == "x" else (q[0] if sg > 0 else q[1]))
+            if face is None or not 0.05 < abs(face - wc) < 0.42:
+                miss.append(("문", fl, ax, round(wc, 2), round(um, 2), sg))
+                continue
+            lo, hi = (q[0], q[1]) if ax == "x" else (q[2], q[3])
+
+            def bar(a, b, d0, d1, z0, z1):
+                a, b = round(max(a, lo - 0.003), 3), round(min(b, hi + 0.003), 3)
+                if b - a < 0.01:
+                    return None
+                v = sorted((round(d0, 3), round(d1, 3)))
+                return bx(a, b, *v, round(z0, 3), round(z1, 3)) if ax == "x" else bx(*v, a, b, round(z0, 3), round(z1, 3))
+            dc, di, zt = J["dc"], J["dc_in"], zf + h
+            fb, ff, fp, fi = face - sg * 0.012, face + sg * (J["dc_y"] + 0.003), face + sg * J["pl"][1], wc + sg * 0.075
+            zb = zf - 0.002                                       # 밑면: 걸레받이(−10 mm) · 날개 아치(−4 mm)와 다른 높이
+            cas += [bar(u0 - dc, u0 + di, fb, ff, zb, zt + dc), bar(u1 - di, u1 + dc, fb, ff, zb, zt + dc),
+                    bar(u0 + di - 0.01, u1 - di + 0.01, fb + sg * 0.002, ff - sg * 0.003, zt - di, zt + dc - 0.003),                        # 윗대는 옆대보다 3 mm 안
+                    bar(u0 - 0.004, u0 + di - 0.003, fi, face + sg * 0.010, zb, zt + 0.004), bar(u1 - di + 0.003, u1 + 0.004, fi, face + sg * 0.010, zb, zt + 0.004),
+                    bar(u0 + 0.007, u1 - 0.007, fi - sg * 0.003, face + sg * 0.013, zt - di + 0.003, zt + 0.007),                            # 문틀까지 메우는 속대
+                    bar(u0 - dc - 0.006, u0 + di - 0.006, fb + sg * 0.004, fp, zb, zf + J["pl"][0]), bar(u1 - di + 0.006, u1 + dc + 0.006, fb + sg * 0.004, fp, zb, zf + J["pl"][0])]
+    L.append(f'INT_door_casing = {union([c for c in cas if c])} | flat() | {M["doorframe"]} | group("{G}")')
+    # 3) 걸레받이: 이어진 방은 합친 둘레, 굴뚝몸은 감싸고, 문 · 계단 자리는 뺀다
+    corner = Polygon([(B.X(1100) + 0.02, B.Y(788) + 0.02), (B.X(1100) - 0.64, B.Y(788) + 0.02), (B.X(1100) + 0.02, B.Y(788) - 0.64)])
+    sk = []
+    for fl, zf in (("1F", B.Z_1F), ("2F", B.Z_2F)):
+        skip = set(minister) | {(710, 785, 790.3, 857), (660, 703, 790.3, 869)} if fl == "2F" else {(895, 960, 788, 857), tuple(B.DOMA)}
+        stair = [B.room_rect(r, fl) for r in (B.STAIR_1F if fl == "1F" else list(B.STAIR_2F) + [(602, 658.3, 759, 857), (836.4, 892, 759, 857)])]
+        sp = unary_union([sbox(q[0], q[2], q[1], q[3]) for n, q in rects[fl] if n not in skip])
+        sp = sp.difference(unary_union([sbox(b[0], b[2], b[1], b[3]) for b in B.BREASTS if b[4] < zf + 0.1 and b[5] > zf + 0.1] + [corner])).buffer(0)
+        ring = sp.buffer(0.005, join_style=2).difference(sp.buffer(-J["sk_t"], join_style=2))
+        ring = ring.difference(unary_union(holes[fl] + [sbox(q[0] - 0.02, q[2] - 0.02, q[1] + 0.02, q[3] + 0.02) for q in stair]))
+        for g_ in (ring.geoms if hasattr(ring, "geoms") else [ring]):
+            if g_.area > 0.002:
+                sk.append(ext2d(g_, round(zf - 0.010, 3), round(zf + J["sk_h"], 3)))
+    L.append(f'INT_skirting = {union(sk)} | flat() | {M["doorframe"]} | group("{G}")')
+    print("안쪽 마감: 창 원형", len(protos), "창", sum(len(v) for v in protos.values()), "문 둘레틀 부재", len([c for c in cas if c]), "걸레받이", len(sk), "못 찾음", miss)
+    print("  창턱 윗면", {k: round(W.SASH[k]["sill"][1] + J["stool"][0], 3) for k in ("BF1", "R1", "BF2", "R2")}, "벽 두께", sorted({k[1] for k in protos}))
+    return L
+
+
+# v3.18 (재점검 2026-12-22) 宿直室 북쪽 복도벽의 문 호 없는 개구: 47421 1층 평면 x 812–824 · y 785 px(양 끝 설주선, 회색 칠) → X 4.45–5.27.
+#   입면 · 단면이 없어 높이(창대 마루 위 .90, 머리 = 문 머리)와 살 나눔은 __EST. (x0, x1, y0, y1, z0, z1)
+DUTY_WIN = (4.45, 5.27, 4.88, 5.30, 1.83, 3.05)
+
+
+def duty_window():
+    x0, x1, _, _, z0, z1 = DUTY_WIN
+    ya, yb, xm, zm = 5.025, 5.145, (x0 + x1) / 2, (z0 + z1) / 2
+    wood = [bx(x0 - 0.004, x0 + 0.05, ya, yb, z0 - 0.004, z1 + 0.004), bx(x1 - 0.05, x1 + 0.004, ya, yb, z0 - 0.004, z1 + 0.004),
+            bx(x0, x1, ya, yb, z1 - 0.05, z1 + 0.004), bx(x0, x1, ya, yb, z0 - 0.004, z0 + 0.05),
+            bx(xm - 0.03, xm + 0.03, 5.065, 5.105, z0, z1), bx(x0, x1, 5.07, 5.10, zm - 0.012, zm + 0.012)]
+    return union(wood), bx(x0 + 0.04, x1 - 0.04, 5.082, 5.088, z0 + 0.04, z1 - 0.04)
 
 
 def counter_cuts():
     """창구 개구(벽 덩어리에서). 受付口·宿直室 창은 선반 속(1.34)부터 통로·방 쪽으로 1 cm 넘게,
     支拂口는 칸막이 .93–2.854 전체(양끝 벽 면에서 2 mm 안쪽까지 — 남은 얇은 벽은 나무 칸막이 속에 묻힘)."""
     xp, xr, yu = uk_faces()
-    out = []
+    out = [B.box(*DUTY_WIN[:4], DUTY_WIN[4], DUTY_WIN[5])]          # v3.18 宿直室 복도 쪽 창
     for s in (-1, 1):
         a, b = sorted((s * (xp - 0.01), s * (xr + 0.01)))
         out.append(bx(a, b, yu - UK["w"] / 2, yu + UK["w"] / 2, UK["z0"] - 0.02, UK["z1"]))
@@ -854,7 +975,9 @@ def tower_parts():
              f"({bx(-TWW - co, TWW + co, yf - co, yb + co, c(13.385), c(13.44))} | cut({inner}))"]
     # 난간벽 벽감(정면·배면 같음): u ±0.805, 기둥띠 0.22(13.26–13.84 옛, 세로 홈 2), 벽감 r 0.167, 머리 R 0.27
     niches = []
-    UN = 0.805
+    # v3.18 (재점검 2026-12-22) 벽감 머리 높이 · 자리: 47425 정면 머리 위 210 px = 14.555 · 벽감 윗선 222 = 14.446 · 옆선 741/777 · 916/951(가운데 ±.779, 폭 .32),
+    #   47438 배면 784 = 14.571 · 795.5 = 14.46 · 1090/1124(±.787). 반원 가운데는 난간벽 윗면(14.36)이 아니라 14.292 → 옛 모양은 머리 6.5 cm · 벽감 5 cm 높고 2.4 cm 바깥이었다.
+    UN, Z_NC = 0.783, round(14.292 - B.DZ_G, 3)
     for s in (-1, 1):
         xc = s * UN
         for yF, sg in ((yf, -1), (yb, 1)):
@@ -866,10 +989,10 @@ def tower_parts():
             y0c, y1c = ys(0.05, -0.02)
             trim.append(vslab(Polygon([(xc - 0.12, 13.80), (xc + 0.12, 13.80), (xc + 0.07, 13.72), (xc - 0.07, 13.72)]), y0c, y1c))
             y0, y1 = ys(0.04, -0.30)
-            crest = f"({vslab(outline(0.54, Z_TP, Z_TP, 'arch'), y0, y1)} | move({f3(xc)}, 0, 0))"
-            ringc = f"({vslab(outline(0.56, Z_TP, Z_TP, 'arch').difference(outline(0.48, Z_TP, Z_TP, 'arch')), *ys(0.06, 0.02))} | move({f3(xc)}, 0, 0))"
+            crest = f"({vslab(outline(0.54, Z_NC, Z_NC, 'arch'), y0, y1)} | move({f3(xc)}, 0, 0))"
+            ringc = f"({vslab(outline(0.56, Z_NC, Z_NC, 'arch').difference(outline(0.48, Z_NC, Z_NC, 'arch')), *ys(0.06, 0.02))} | move({f3(xc)}, 0, 0))"
             trim += [crest, ringc]
-            niches.append(f"({vslab(outline(0.334, 13.86, 14.14, 'arch'), *ys(0.2, -0.14))} | move({f3(xc)}, 0, 0))")
+            niches.append(f"({vslab(outline(0.322, 13.86, Z_NC, 'arch'), *ys(0.2, -0.14))} | move({f3(xc)}, 0, 0))")
 
     # 네 모서리 기둥 + 감실(모두 같은 꼴; 바깥 두 면에 같은 장식 — 정면·배면 1:20, 47438 中央上部斷面 옆모습 상자 0.92–0.94)
     #   a = 면 가운데에서 가로 거리(+ = 바깥 모서리 쪽), n = 면에서 바깥으로. h = 기둥 반폭 0.4575.
@@ -2045,17 +2168,18 @@ CARCH = ((3.60, 0.793), (7.89, 0.843))     # 복도 아치(47430): 1층 시작 3
 CARCH_BASE = 0.22                            # 기둥 밑돌 = 걸레받이 윗선(1.15 / 5.49 → 마루에서 .22)
 
 
-def _carch_proto(w, h_tot, spr, r, base=CARCH_BASE):
-    """복도 반원 플라스터 아치(47430·47428). 원점 = 복도 중심, 바닥 Z=0. r = 아치 반지름(기둥 안면), spr = 시작 높이(마루에서)."""
+def _carch_proto(w, h_tot, spr, r, base=CARCH_BASE, hd=0.14, e=0.0):
+    """복도 반원 플라스터 아치(47430·47428). 원점 = 복도 중심, 바닥 Z=0. r = 아치 반지름(기둥 안면), spr = 시작 높이(마루에서), hd = 벽 두께의 반,
+    e = 높이 비킴(모서리에서 만나는 두 아치의 밑돌 · 이맛돌 면이 겹치지 않게, v3.18)."""
     hw = w / 2
-    pts = [(-hw, 0.0), (-hw, h_tot), (hw, h_tot), (hw, 0.0), (r, 0.0), (r, spr)]
+    pts = [(-hw, -e), (-hw, h_tot), (hw, h_tot), (hw, -e), (r, -e), (r, spr)]
     pts += [(r * math.cos(math.pi * i / 24), spr + r * math.sin(math.pi * i / 24)) for i in range(1, 24)]
-    pts += [(-r, spr), (-r, 0.0)]
+    pts += [(-r, spr), (-r, -e)]
     arch_ring = outline(2 * r + 0.22, spr, spr, "arch").difference(outline(2 * r - 0.01, spr - 0.02, spr, "arch"))
-    parts = [vslab(Polygon(pts), -0.14, 0.14), vslab(arch_ring, -0.17, 0.17)]
+    parts = [vslab(Polygon(pts), -hd, hd), vslab(translate(arch_ring, 0, e), -hd - 0.03, hd + 0.03)]
     for s in (-1, 1):
-        parts.append(bx(*sorted((s * (r - 0.03), s * (hw + 0.01))), -0.17, 0.17, spr - 0.12, spr))
-        parts.append(bx(*sorted((s * r, s * (hw + 0.01))), -0.16, 0.16, 0.0, base))
+        parts.append(bx(*sorted((s * (r - 0.03), s * (hw + 0.01))), -hd - 0.03, hd + 0.03, spr - 0.12 - e, spr + e))
+        parts.append(bx(*sorted((s * r, s * (hw + 0.01))), -hd - 0.02, hd + 0.02, -e, base + e))
     return union(parts)
 
 
@@ -2093,16 +2217,22 @@ def interior_details():
     M = B.MAT
     G = "Interior_Shell/Detail"
 
-    # 1) 복도 반원 플라스터 아치 (47430·47421): 중앙 계단 양옆 + 양 날개 접합부 (1F 4, 2F 4)
-    w_corr = abs(B.Y(758) - B.Y(785))
-    y_c1 = (B.Y(758) + B.Y(785)) / 2
-    y_c2 = (B.Y2(758) + B.Y2(785)) / 2
-    L.append(f"_carch1 = {_carch_proto(w_corr + 0.04, B.Z_1C - B.Z_1F + 0.02, CARCH[0][0] - B.Z_1F, CARCH[0][1])} | flat() | {M['plaster']}")
-    L.append(f"_carch2 = {_carch_proto(w_corr + 0.04, B.Z_2C - B.Z_2F + 0.02, CARCH[1][0] - B.Z_2F, CARCH[1][1])} | flat() | {M['plaster']}")
-    ax_list = [B.X(388), B.X(657), B.X(840), B.X(1106)]
-    # v3.6g: 반자돌림에 합치면 2층 쪽(아치 4개 모두)에서 X 26.04 고리 밑면(8.86)이 같은 평면으로 맞붙어 비다양체 → 따로 둔다
-    L.append(inst_lines("_carch1", [(x, y_c1, B.Z_1F) for x in ax_list], [90] * len(ax_list), G, "INT_corridor_arch_1F"))
-    L.append(inst_lines("_carch2", [(x, y_c2, B.Z_2F) for x in ax_list], [90] * len(ax_list), G, "INT_corridor_arch_2F"))
+    # 1) 복도 반원 플라스터 아치(모양 47430). 자리 = 47421 평면의 두꺼운 벽 점선 개구:
+    #    v3.18 (재점검 2026-12-22) 몸체 ↔ 날개 벽(x 384–391 · 1096–1103 px, 1·2층), 날개 복도 ↔ 계단실 벽(y 751–757 px, 1·2층), 2층 통로벽(x 702–709 · 783–790 px).
+    #    옛 자리 가운데 중앙 계단 옆(px 657 · 840) 4곳은 평면에 점선도 벽도 없고 47428 正面에도 없어 지웠고, 빠져 있던 날개 4곳 · 2층 통로벽 2곳을 넣었다. 두께 = 그 벽 두께(면에서 12 mm 안).
+    c1, c2 = B.room_rect((362, 703, 758, 785), "1F"), B.room_rect((362, 1133, 759, 787), "2F")
+    x2 = B.WI - B.H1 + B.T2 / 2                       # 2층 벽(1½B, 바깥면 수직)의 두께 가운데
+    for fl, zf, zc, (spr, rad), cy, tw, xs in (("1F", B.Z_1F, B.Z_1C, CARCH[0], c1, B.T1, B.WI), ("2F", B.Z_2F, B.Z_2C, CARCH[1], c2, B.T2, x2)):
+        L.append(f"_carch{fl[0]} = {_carch_proto(cy[3] - cy[2] + 0.04, zc - zf + 0.02, spr - zf, rad, hd=tw / 2 - 0.012)} | flat() | {M['plaster']}")
+        yc = (cy[2] + cy[3]) / 2
+        L.append(inst_lines(f"_carch{fl[0]}", [(-xs, yc, zf), (xs, yc, zf)], [90, 90], G, f"INT_corridor_arch_{fl}"))
+        rl = B.room_rect((363, 388, 679, 856), "1F") if fl == "1F" else B.room_rect((363, 388, 631, 860), "2F")
+        rr = B.room_rect((1106, 1131, 627.4, 882), "1F") if fl == "1F" else B.room_rect((1106, 1131, 682.4, 860), "2F")
+        yw = B.BR + B.H1 - tw / 2
+        L.append(f"_carchw{fl[0]} = {_carch_proto(rl[1] - rl[0] + 0.05, zc - zf + 0.02, spr - zf, rad, hd=tw / 2 - 0.012, e=0.004)} | flat() | {M['plaster']}")
+        L.append(inst_lines(f"_carchw{fl[0]}", [((rl[0] + rl[1]) / 2, yw, zf), ((rr[0] + rr[1]) / 2, yw, zf)], [0, 0], G, f"INT_corridor_arch_wing_{fl}"))
+    L.append(f"_carcht = {_carch_proto(c2[3] - c2[2] + 0.04, B.Z_2C - B.Z_2F + 0.02, CARCH[1][0] - B.Z_2F, CARCH[1][1], hd=B.TP / 2 - 0.012)} | flat() | {M['plaster']}")
+    L.append(inst_lines("_carcht", [(-B.FX0, (c2[2] + c2[3]) / 2, B.Z_2F), (B.FX0, (c2[2] + c2[3]) / 2, B.Z_2F)], [90, 90], G, "INT_corridor_arch_tower_2F"))
 
     # 2) 47426 창구(v3.9): 受付口(통로 서벽) · 宿直室 창(통로 동벽, 상세 없음 → 같은 꼴 __EST) · 支拂口(土間 옆 칸막이 전체)
     uw, ug, uf, ufm = uk_window()
@@ -2116,16 +2246,20 @@ def interior_details():
     L.append(f'INT_counters_wood = {sw} | flat() | {M["doorframe"]} | group("{G}")')
     L.append(f'INT_counters_glass = {sg} | {M["glass"]} | group("{G}")')
 
+    dw, dg = duty_window()
+    L.append(f'INT_duty_window_wood = {dw} | flat() | {M["doorframe"]} | group("{G}")')
+    L.append(f'INT_duty_window_glass = {dg} | {M["glass"]} | group("{G}")')
+
     # 3) 47429 大臣室·次官室 실내 장식 (요벽판 腰羽目 · 걸레받이 · 프리즈/코니스 · 연통구/청소구 · 오버도어)
     mw, ms, mi = [], [], []
     z2, zc2 = B.Z_2F, B.Z_2C
     # 벽면은 INT_structure 와 같은 B.room_rect(외벽 안쪽 면에 맞춘 값)에서 잡는다 — 평면 픽셀 Y2(857)=.334 는 실제 벽면 .115 와 22 cm 어긋남(v3.9 QA)
-    _r1, _r2 = B.room_rect((395, 504, 788, 857), "2F"), B.room_rect((507, 600, 788, 857), "2F")
+    _r1, _r2 = B.room_rect((395, 504, 790.3, 857), "2F"), B.room_rect((507, 600, 790.3, 857), "2F")
     assert abs(_r1[2] - _r2[2]) < 1e-6 and abs(_r1[3] - _r2[3]) < 1e-6
     y_bot, y_top = _r1[2] + 0.005, _r1[3] - 0.005
     # 두 방: (x0, x1, 문 X구간 리스트, 남창 X 리스트)
     min_rooms = [
-        (_r1[0] + 0.005, _r1[1] - 0.005, [(B.X(405), B.X(420)), (B.X(478), B.X(493))], [B.sh(-75.8), B.sh(-67.7), B.sh(-59.7)]),
+        (_r1[0] + 0.005, _r1[1] - 0.005, [(B.X(407), B.X(422)), (B.X(481.7), B.X(496.7))], [B.sh(-75.8), B.sh(-67.7), B.sh(-59.7)]),
         (_r2[0] + 0.005, _r2[1] - 0.005, [(B.X(518), B.X(533)), (B.X(573), B.X(588))], [B.sh(-51.8), B.sh(-43.8), B.sh(-35.8)]),
     ]
     bf2 = B.WTYPE["BF2"]
@@ -2217,15 +2351,15 @@ def interior_details():
     L.append(f"_ros5 = {_rosette_proto(0.455, 5)} | flat() | {M['plaster']}")
     r8_pts = [((B.X(395) + B.X(504)) / 2, (y_bot + y_top) / 2, B.Z_2C),
               ((B.X(507) + B.X(600)) / 2, (y_bot + y_top) / 2, B.Z_2C)]
-    r5_pts = [((B.X(710) + B.X(785)) / 2, (B.Y2(788) + B.Y2(857)) / 2, B.Z_2C),   # 第一應接室(2F)
-              ((B.X(660) + B.X(703)) / 2, (B.Y2(788) + B.Y2(869)) / 2, B.Z_2C),   # 第二應接室(2F)
+    r5_pts = [((B.X(710) + B.X(785)) / 2, (B.Y2(790.3) + B.Y2(857)) / 2, B.Z_2C),   # 第一應接室(2F)
+              ((B.X(660) + B.X(703)) / 2, (B.Y2(790.3) + B.Y2(869)) / 2, B.Z_2C),   # 第二應接室(2F)
               ((B.X(895) + B.X(960)) / 2, (B.Y(788) + B.Y(857)) / 2, B.Z_1C)]     # 第三應接室(1F)
     L.append(inst_lines("_ros8", r8_pts, [0, 0], G, "INT_ceiling_rosette_8"))
     L.append(inst_lines("_ros5", r5_pts, [0, 0, 0], G, "INT_ceiling_rosette_5"))
     # 第三應接室(1F)·第一/第二應接室(2F) 벽 다도/프리즈 띠
     rt = []
     for (rx0, rx1, ry0, ry1), zf_, zc_ in (
-        (B.room_rect((710, 785, 788, 857), "2F"), B.Z_2F, B.Z_2C),
+        (B.room_rect((710, 785, 790.3, 857), "2F"), B.Z_2F, B.Z_2C),
         (B.room_rect((895, 960, 788, 857), "1F"), B.Z_1F, B.Z_1C),
     ):
         rx0, rx1, ry0, ry1 = rx0 + 0.005, rx1 - 0.005, ry0 + 0.005, ry1 - 0.005
@@ -2242,8 +2376,8 @@ def interior_details():
 
     # 5) 반자돌림(廻縁): 47430·47428·47431 斷面 — 벽에서 반자까지 0.15 높이, 0.20 내밀기(3단 근사).
     #    1층 계단실(반자 없이 트임)과 자체 프리즈·코니스가 있는 방(大臣室·次官室 47429, 應接室 47426)은 뺀다.
-    own = {("2F", (395, 504, 788, 857)), ("2F", (507, 600, 788, 857)), ("2F", (710, 785, 788, 857)),
-           ("2F", (660, 703, 788, 869)), ("1F", (895, 960, 788, 857))}
+    own = {("2F", (395, 504, 790.3, 857)), ("2F", (507, 600, 790.3, 857)), ("2F", (710, 785, 790.3, 857)),
+           ("2F", (660, 703, 790.3, 869)), ("1F", (895, 960, 788, 857))}
     # v3.10: 평면이 겹치는 방(2층 복도 ↔ 계단실 · 날개 복도처럼 벽 없이 이어진 한 공간)은 하나로 합쳐 그 둘레에만 돌린다.
     #   방마다 따로 돌리면 복도 반자돌림이 트인 곳을 가로지르고, 같은 높이 고리끼리 겹친 윗면이 불리언에서 겹친 세모(같은 면 겹침)로 남았다.
     rings = []
@@ -2263,6 +2397,8 @@ def interior_details():
                 rings.append(ext2d(outer.difference(sp.buffer(-d, join_style=2)), za, zb))
     L.append(f'INT_ceiling_cornice = {union(rings)} | flat() | {M["plaster"]} | group("{G}")')
 
+    L += interior_joinery(M, G)
+
     # 6) 중앙 통로 반자돌림(v3.10, 47438 廊下昇降口斷面 · 47425 斷面): 통로 네 벽(정문 · 뒤 아치 벽 안쪽 면 포함)을 한 바퀴 돈다.
     #    밑 4.37 = 통로 문 이맛돌 꼭대기(47438 같은 줄) → 반자(Z_1C). 4단 내밀기는 PASSAGE_CORN(47425 윗단 .10 · 아랫단 .05, 47438 단면 덩이 .085).
     sp = sbox(B.X(B.PASSAGE[0]), B.GATE_BACK, B.X(B.PASSAGE[1]), B.PASSAGE_Y1)
@@ -2274,7 +2410,7 @@ def interior_details():
 
 # 통로 반자돌림 단(밑, 위, 벽에서 내밀기). 높이 선: 47438 內面 4.38 · 4.44 · 4.47 · 4.53 · 4.56 · 반자 4.60(모델 Z_1C 4.62 — 2 cm 는 판독 2 px),
 #   47425 斷面 쇠시리: 윗단(반자 ~ 0.11 아래) .098, 아랫단 .054. 단 사이 곡선(쇠시리)은 판독 해상도(1 px ≈ 9 mm) 밖 → 4단 근사(__EST).
-PASSAGE_CORN = ((4.37, 4.42, 0.025), (4.42, 4.47, 0.050), (4.47, 4.56, 0.080), (4.56, B.Z_1C, 0.095))
+PASSAGE_CORN = ((4.37, 4.42, 0.025), (4.42, 4.47, 0.050), (4.47, 4.56, 0.080), (4.56, B.Z_PC, 0.095))
 
 
 # ---------------- 창호(창틀·살·유리) ----------------
@@ -2328,6 +2464,9 @@ def window_sashes(wins):
 
 
 # ---------------- 문틀·문짝 ----------------
+LEAF_ROWS = ((0.087, 0.397), (0.47, 0.753), (0.815, 0.934))   # 47433: 문짝 높이에 대한 판넬 (밑, 위)
+
+
 def leaf_proto(lw, lh, lt, ltype):
     """문짝(원점 = 경첩 아래, 로컬 +X 로 뻗음): 47433(6/8판넬 唐戶·마름모 유리 腰唐戶) · 47438(5판넬 廊下昇降口)."""
     if ltype == "gate":
@@ -2370,14 +2509,13 @@ def leaf_proto(lw, lh, lt, ltype):
         rects = [(0.08, mx - 0.02, lh * 0.48, lh - 0.11), (mx + 0.02, lw - 0.08, lh * 0.48, lh - 0.11),
                  (0.08, lw - 0.08, lh * 0.36, lh * 0.44),
                  (0.08, mx - 0.02, 0.12, lh * 0.32), (mx + 0.02, lw - 0.08, 0.12, lh * 0.32)]
-    elif ltype == "in8":                                 # 47433 우측 8판넬 쌍여닫이(한 짝: 상 1 + 중 1 + 하 2)
-        rects = [(0.08, lw - 0.08, lh * 0.75, lh - 0.11),
-                 (0.08, lw - 0.08, lh * 0.40, lh * 0.69),
-                 (0.08, mx - 0.02, 0.12, lh * 0.34), (mx + 0.02, lw - 0.08, 0.12, lh * 0.34)]
-    else:                                                # 47433 중앙 6판넬 외여닫이(2열 × 3단)
-        rects = [(0.09, mx - 0.025, lh * 0.76, lh - 0.11), (mx + 0.025, lw - 0.09, lh * 0.76, lh - 0.11),
-                 (0.09, mx - 0.025, lh * 0.39, lh * 0.70), (mx + 0.025, lw - 0.09, lh * 0.39, lh * 0.70),
-                 (0.09, mx - 0.025, 0.12, lh * 0.33), (mx + 0.025, lw - 0.09, 0.12, lh * 0.33)]
+    else:
+        # v3.18 (재점검 2026-12-22) 판넬 줄 높이: 47433(1:10) 양여닫이 가로선 383/435 · 462/586 · 618/754 px, 문짝 354 → 792 px. 옛 비율(.057–.34 · .40–.69 · .75–.95)은 가운데 · 아래 줄이 12 cm 낮았다.
+        (a0, a1), (b0, b1), (c0, c1) = [(round(p * lh, 3), round(q * lh, 3)) for p, q in LEAF_ROWS]
+        if ltype == "in8":                               # 47433 우측 8판넬 쌍여닫이(한 짝: 상 1 + 중 1 + 하 2)
+            rects = [(0.08, lw - 0.08, c0, c1), (0.08, lw - 0.08, b0, b1), (0.08, mx - 0.02, a0, a1), (mx + 0.02, lw - 0.08, a0, a1)]
+        else:                                            # 47433 중앙 6판넬 외여닫이(2열 × 3단)
+            rects = [r for z in ((c0, c1), (b0, b1), (a0, a1)) for r in ((0.09, mx - 0.025, *z), (mx + 0.025, lw - 0.09, *z))]
     return union(out + add_panels(rects))
 
 
@@ -2475,7 +2613,8 @@ def doors_and_leaves(doors):
             hx = round(W.CD["w"] / 2 - 0.06 - 0.0015, 4)
             for e in (-1, 1):
                 add_leaf(("canopy", zs, lat0, pan), _loc(p, yw, e * hx, CD_LEAF_Y, zs + 0.003), _leaf_yaw(yw, e), r, lw, lh,
-                         "SRC 47426 表入口 1:20(문짝 판·마름모 격자·깊이) · 47421 위치 / EST 여는 방향")
+                         "SRC 47426 表入口 1:20(문짝 판·마름모 격자·깊이) · 47421 위치·여는 쪽")
+                manifest[-1]["double_acting"] = src == 2          # v3.18 表入口: 47421 · 47426 平面이 벽 양쪽에 호를 그림
             continue
         if kind == "passage":                              # 통로 문(47438 1:20): 문짝 두 장, 복도 쪽 틀 면에 붙음, 복도 쪽으로 열림
             sg = -1 if wc < 0 else 1
@@ -2512,7 +2651,7 @@ def doors_and_leaves(doors):
                 pos, yw = (hu, wc, zf), (0 if dirn > 0 else 180)
             else:
                 pos, yw = (wc, hu, zf), (90 if dirn > 0 else 270)
-            add_leaf(("in", lw, lh, lt, ltype), pos, yw, r, lw, lh, "SRC 개구 위치(평면도·현관상세·47433) / EST 경첩 쪽·여는 방향")
+            add_leaf(("in", lw, lh, lt, ltype), pos, yw, r, lw, lh, "SRC 개구 위치 · 경첩 쪽 · 여는 방향(47421 평면, v3.18 재대조) · 문짝 크기(47433 · 47425)")
     for k, (key, lst) in enumerate(sorted(frames.items(), key=lambda kv: str(kv[0]))):
         gl = None
         if key[0] == "ext":
@@ -2523,7 +2662,7 @@ def doors_and_leaves(doors):
         else:
             _, wd, h = key
             d = 0.16
-            fr = f"({bx(-wd / 2, wd / 2, -d / 2, d / 2, 0, h)} | cut({bx(-wd / 2 + B.FR, wd / 2 - B.FR, -d / 2 - 0.1, d / 2 + 0.1, -0.05, h - B.FR)}))"
+            fr = f"({bx(-wd / 2, wd / 2, -d / 2, d / 2, 0, h)} | cut({bx(-wd / 2 + B.FR, wd / 2 - B.FR, -d / 2 - 0.1, d / 2 + 0.1, -0.05, round(h - B.DOOR_HEAD, 3))}))"
         pts, ys = [p for p, _ in lst], [y for _, y in lst]
         L.append(f"_df{k} = {fr} | flat() | {M['doorframe']}")
         L.append(inst_lines(f"_df{k}", pts, ys, "Openings/Doors", f"DOOR_{k:02d}_frame"))

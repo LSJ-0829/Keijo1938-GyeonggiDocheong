@@ -5,7 +5,7 @@
 그 배치의 경기도청 묶음 = 폴더 Gyeongseong1938/Keijo1938_Gyeonggi:
   Gyeonggi_Exterior_Shell · Interior_Shell · Windows · Door_Frames (+ Gyeonggi_DET_Entrance_Festoon) 모두 (6640, 5010, 3500) yaw 90,
   문짝 71 개 Gyeonggi_DOOR_xx_leaf_y (…/DoorLeaves).
-위치 · 방향은 그 배치를 그대로 따른다(Gyeonggi_Exterior_Shell 의 변환을 읽음). 옛 임시 위치(6200, 48000) 는 쓰지 않는다.
+위치 · 방향은 ue/placement.json 을 따른다(2026-12-22 1/600 실측도에 맞춰 옮김. 그 전 (6640, 5010) yaw 90 은 근거 없는 값이었다).
 하는 일: 이름이 같은 액터는 StaticMesh 만 /…/{VER}/Meshes 로 바꾸고 변환을 다시 맞춘다, 없는 액터는 새로 놓는다,
   목록에 없는 액터(따로 놓였던 꽃줄 장식 — v3 는 외피 메시에 합쳐 내보냄)는 지운다. 바꾼 액터 패키지는 저장한다.
 처음 실행 때 원래 상태를 out/ue/ue_placement_before_v3.json 에 남긴다(있으면 그대로 둠). 옛 에셋은 지우지 않는다.
@@ -72,9 +72,8 @@ bk = OUTD + "/ue_placement_before_v3.json"
 if not os.path.exists(bk) and not DRY:
     json.dump(cur, open(bk, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
-base = by["Gyeonggi_Exterior_Shell"]["xform"]
-LOC = (base["location"]["x"], base["location"]["y"], base["location"]["z"])
-YAW = base["rotation"]["yaw"]
+pl = json.load(open(BLD + "/ue/placement.json", encoding="utf-8"))     # 1/600 실측도에 맞춘 위치 · 방향(근거는 그 파일 안)
+LOC, YAW = tuple(pl["loc_cm"]), pl["yaw_deg"]
 c_, s_ = math.cos(math.radians(YAW)), math.sin(math.radians(YAW))
 want = {}
 for part in ("Exterior_Shell", "Interior_Shell", "Windows", "Door_Frames"):
@@ -89,6 +88,11 @@ for r in man["doorleaves"]:
     an = f"gyeonggi_doorleaves_{r['asset']}"
     want[f"Gyeonggi_{r['node']}"] = dict(mesh=f"{MESH}/{an}.{an}", xform=xf(w, YAW - rz, r.get("scale", (1, 1, 1))), folder=DOORS)
 
+# 모델 판이 바뀌어 문 번호가 달라지면, 남는 문짝 액터의 이름을 바꿔 새 문짝으로 다시 쓴다(지우고 새로 놓지 않음)
+RENAME = list(zip(sorted(k for k in want if k not in by and want[k]["folder"] == DOORS), sorted(k for k in by if k not in want and "_DOOR_" in k)))
+for new, old in RENAME:
+    by[new] = by.pop(old)
+print("문짝 액터 이름 바꿈", len(RENAME))
 swap = [k for k in want if k in by]
 add = [k for k in want if k not in by]
 drop = [k for k in by if k not in want]
@@ -97,9 +101,11 @@ print(f"base LOC {LOC} YAW {YAW:.4f} | swap {len(swap)} add {len(add)} drop {dro
 if DRY:
     sys.exit(0)
 
-log = dict(base=dict(loc=LOC, yaw=YAW), swapped=[], added=[], removed=[], saved={})
+log = dict(base=dict(loc=LOC, yaw=YAW), renamed=RENAME, swapped=[], added=[], removed=[], saved={})
 for k in swap:
     c = by[k]
+    if c["label"] != k:
+        m.actor("set_label", actor=c["actor"], label=k)
     m.obj("set_properties", instance=c["rc"], values=json.dumps({"StaticMesh": ref(want[k]["mesh"])}))   # values = JSON 글(사전은 False)
     m.actor("set_actor_transform", actor=c["actor"], xform=want[k]["xform"], worldspace=True)
     pr = m.obj("get_properties", instance=c["rc"], properties=["StaticMesh"])
